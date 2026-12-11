@@ -165,6 +165,11 @@ select{background:#fff;color:#152044;min-width:180px}
 .match-pitch{height:430px}
 @media(max-width:520px){.player-dot.real{width:30px;height:30px}.player-dot em{font-size:8px}}
 .shop-fut{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));max-width:900px}.shop-item{display:flex;flex-direction:column;gap:6px}.shop-buy{display:flex;flex-direction:column;gap:5px}.shop-buy button{width:100%;padding:9px;font-size:13px}
+.confetti-box{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.confetti{position:absolute;top:-20px;border-radius:2px;opacity:0;animation:confFall linear forwards}
+@keyframes confFall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:1;transform:translate(var(--dx),110vh) rotate(720deg)}}
+.buy-flash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0;z-index:4;animation:buyFlash .9s ease-out 3.3s}
+@keyframes buyFlash{0%{opacity:.85}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -191,12 +196,14 @@ select{background:#fff;color:#152044;min-width:180px}
 <button class="pen" onclick="startGame('solo')">🥅 Séance de penalty</button>
 <button class="multi" onclick="startGame('multi')">👥 Penalty à 2 joueurs</button>
 <button class="match" onclick="openMatchSetup()">🏟️ Match 11v11</button>
+<button class="match" onclick="openMp()">🌐 Multijoueur 11v11</button>
 <button class="club" onclick="showClubs()">🏆 Clubs du monde</button>
 <button class="multi" onclick="showCountries()">🌍 Pays</button>
 <button class="shop" onclick="showShop()">🛒 Acheter des joueurs</button>
 <button class="cups" onclick="showTrophies()">🏆 Compétitions & coupes</button>
 <button class="fut" onclick="showFut()">⭐ FUT — Packs de joueurs</button>
 <button class="team" onclick="showTeam()">🛡️ Crée ton équipe</button>
+<button class="back" onclick="openAdmin()">🔧 Admin</button>
 </div>
 <p id="progress" class="small"></p>
 <p class="small">👤 Profil : <strong id="userName"></strong></p>
@@ -221,6 +228,48 @@ select{background:#fff;color:#152044;min-width:180px}
 <button class="back" onclick="showMenu()">↩ Retour au menu</button>
 </section>
 
+<section id="adminLogin" class="hidden">
+<h2>🔧 ACCÈS ADMIN</h2>
+<div class="login-box">
+<input id="adminCode" type="password" placeholder="Code admin" autocomplete="off" onkeydown="if(event.key==='Enter')checkAdminCode()">
+<button onclick="checkAdminCode()">▶ Entrer</button>
+<p class="small" id="adminLoginMsg"></p>
+</div>
+<button class="back" onclick="showMenu()">↩ Retour au menu</button>
+</section>
+<section id="admin" class="hidden">
+<h2>🔧 PANNEAU ADMIN</h2>
+<p>Offre des pièces et des joueurs à un profil.</p>
+<div class="pickers"><label>Choisir un profil<br><select id="adminTarget"></select></label><label>Ou écrire un pseudo<br><input id="adminPseudo" type="text" maxlength="16" placeholder="Pseudo du joueur" autocomplete="off" style="padding:13px;border:0;border-radius:14px;font:700 16px system-ui;min-width:180px"></label></div>
+<p id="adminMsg" class="small"></p>
+<h3>🪙 Pièces</h3>
+<div class="club-tools"><input id="adminCoins" type="number" min="1" placeholder="Nombre de pièces"><button onclick="adminGiveCoins()">🪙 Donner</button></div>
+<div class="actions"><button onclick="adminQuick(1000)">+1 000</button><button onclick="adminQuick(10000)">+10 000</button><button onclick="adminQuick(100000)">+100 000</button><button onclick="adminQuick(1000000)">+1 000 000</button></div>
+<h3>⭐ Joueurs</h3>
+<div class="club-tools"><input id="adminSearch" type="search" placeholder="🔎 Chercher un joueur à offrir…" oninput="renderAdminPlayers()"></div>
+<div id="adminPlayers" class="fut-grid shop-fut"></div>
+<div class="actions"><button onclick="adminGiveAll()">🎁 Offrir TOUS les joueurs</button></div>
+<button class="back" onclick="showMenu()">↩ Retour au menu</button>
+</section>
+<section id="mpSetup" class="hidden">
+<h2>🌐 MULTIJOUEUR 11v11</h2>
+<p>Affronte un ami en ligne avec un code, ou joue à 2 sur le même appareil. Chacun choisit son action en secret, puis on révèle !</p>
+<div class="pickers"><label>Ton club<br><select id="mpClub"></select></label><label>Club adversaire (à 2 sur le même appareil)<br><select id="mpClub2"></select></label></div>
+<div class="actions"><button onclick="mpHost()">➕ Créer une partie en ligne</button><button onclick="mpLocal()">👥 À 2 sur le même appareil</button></div>
+<div class="club-tools"><input id="mpCode" maxlength="5" placeholder="Code de la partie" style="text-transform:uppercase" onkeydown="if(event.key==='Enter')mpJoin()"><button onclick="mpJoin()">🔗 Rejoindre</button></div>
+<p id="mpStatus" class="small"></p>
+<button class="back" onclick="showMenu()">↩ Retour au menu</button>
+</section>
+<section id="mpPlay" class="hidden">
+<h2 id="mpTitle">🌐 Multijoueur 11v11</h2>
+<div class="score" id="mpScore"></div>
+<p id="mpClock"></p>
+<p id="mpRole" style="font-weight:800;color:#ffe27a"></p>
+<div id="mpMessage" style="min-height:44px;font-size:18px;font-weight:750;margin:10px"></div>
+<div class="match-actions" id="mpActions"></div>
+<p class="small" id="mpWait"></p>
+<button class="back" onclick="mpQuit()">↩ Quitter la partie</button>
+</section>
 <section id="trophies" class="hidden">
 <h2>🏆 COMPÉTITIONS & COUPES</h2>
 <p>Remporte des matchs pour inscrire ton nom au palmarès.</p>
@@ -426,6 +475,368 @@ clubs.push(
 {id:'dz-es-mostaganem',name:"ES Mostaganem",crest:'ESM',color:'#1b4fa0',country:'Algérie',league:"Championnat d’Algérie"},
 {id:'dz-paradou-ac',name:"Paradou AC",crest:'PAC',color:'#d71920',country:'Algérie',league:"Championnat d’Algérie"}
 );
+clubs.push(
+{"id": "w-austria-vienna", "name": "Austria Vienna", "crest": "AV", "color": "#2e7d32", "country": "Autriche", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Austria%20-%20Bundesliga/Austria%20Vienna.png"},
+{"id": "w-grazer-ak-1902", "name": "Grazer AK 1902", "crest": "GA", "color": "#f2b705", "country": "Autriche", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Austria%20-%20Bundesliga/Grazer%20AK%201902.png"},
+{"id": "w-lask", "name": "LASK", "crest": "LASK", "color": "#283593", "country": "Autriche", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Austria%20-%20Bundesliga/LASK.png"},
+{"id": "w-rapid-vienna", "name": "Rapid Vienna", "crest": "RV", "color": "#0277bd", "country": "Autriche", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Austria%20-%20Bundesliga/Rapid%20Vienna.png"},
+{"id": "w-red-bull-salzburg", "name": "Red Bull Salzburg", "crest": "RBS", "color": "#0277bd", "country": "Autriche", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Austria%20-%20Bundesliga/Red%20Bull%20Salzburg.png"},
+{"id": "w-sc-austria-lustenau", "name": "SC Austria Lustenau", "crest": "AL", "color": "#c8102e", "country": "Autriche", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Austria%20-%20Bundesliga/SC%20Austria%20Lustenau.png"},
+{"id": "w-scr-altach", "name": "SCR Altach", "crest": "SA", "color": "#283593", "country": "Autriche", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Austria%20-%20Bundesliga/SCR%20Altach.png"},
+{"id": "w-sk-sturm-graz", "name": "SK Sturm Graz", "crest": "SG", "color": "#283593", "country": "Autriche", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Austria%20-%20Bundesliga/SK%20Sturm%20Graz.png"},
+{"id": "w-sv-ried", "name": "SV Ried", "crest": "RIED", "color": "#37474f", "country": "Autriche", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Austria%20-%20Bundesliga/SV%20Ried.png"},
+{"id": "w-tsv-hartberg", "name": "TSV Hartberg", "crest": "HART", "color": "#0057b8", "country": "Autriche", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Austria%20-%20Bundesliga/TSV%20Hartberg.png"},
+{"id": "w-wsg-tirol", "name": "WSG Tirol", "crest": "WT", "color": "#e65100", "country": "Autriche", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Austria%20-%20Bundesliga/WSG%20Tirol.png"},
+{"id": "w-wolfsberger-ac", "name": "Wolfsberger AC", "crest": "WOLF", "color": "#ad1457", "country": "Autriche", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Austria%20-%20Bundesliga/Wolfsberger%20AC.png"},
+{"id": "w-cercle-brugge", "name": "Cercle Brugge", "crest": "CB", "color": "#ad1457", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/Cercle%20Brugge.png"},
+{"id": "w-club-brugge-kv", "name": "Club Brugge KV", "crest": "CB", "color": "#f2b705", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/Club%20Brugge%20KV.png"},
+{"id": "w-kaa-gent", "name": "KAA Gent", "crest": "GENT", "color": "#00838f", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/KAA%20Gent.png"},
+{"id": "w-krc-genk", "name": "KRC Genk", "crest": "GENK", "color": "#0057b8", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/KRC%20Genk.png"},
+{"id": "w-kv-kortrijk", "name": "KV Kortrijk", "crest": "KORT", "color": "#f2b705", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/KV%20Kortrijk.png"},
+{"id": "w-kv-mechelen", "name": "KV Mechelen", "crest": "MECH", "color": "#0057b8", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/KV%20Mechelen.png"},
+{"id": "w-kvc-westerlo", "name": "KVC Westerlo", "crest": "KW", "color": "#ad1457", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/KVC%20Westerlo.png"},
+{"id": "w-lommel-sk", "name": "Lommel SK", "crest": "LOMM", "color": "#b71c1c", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/Lommel%20SK.png"},
+{"id": "w-oud-heverlee-leuven", "name": "Oud-Heverlee Leuven", "crest": "OHL", "color": "#b71c1c", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/Oud-Heverlee%20Leuven.png"},
+{"id": "w-raal-la-louviere", "name": "RAAL La Louvière", "crest": "RL", "color": "#283593", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/RAAL%20La%20Louvi%C3%A8re.png"},
+{"id": "w-rsc-anderlecht", "name": "RSC Anderlecht", "crest": "RA", "color": "#1f8a4c", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/RSC%20Anderlecht.png"},
+{"id": "w-royal-antwerp-fc", "name": "Royal Antwerp FC", "crest": "RA", "color": "#00838f", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/Royal%20Antwerp%20FC.png"},
+{"id": "w-royal-charleroi-sc", "name": "Royal Charleroi SC", "crest": "RC", "color": "#ef6c00", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/Royal%20Charleroi%20SC.png"},
+{"id": "w-sk-beveren", "name": "SK Beveren", "crest": "BEVE", "color": "#e65100", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/SK%20Beveren.png"},
+{"id": "w-sint-truidense-vv", "name": "Sint-Truidense VV", "crest": "STV", "color": "#00838f", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/Sint-Truidense%20VV.png"},
+{"id": "w-standard-liege", "name": "Standard Liège", "crest": "SL", "color": "#6a1b9a", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/Standard%20Li%C3%A8ge.png"},
+{"id": "w-union-saint-gilloise", "name": "Union Saint-Gilloise", "crest": "USG", "color": "#0057b8", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/Union%20Saint-Gilloise.png"},
+{"id": "w-zulte-waregem", "name": "Zulte Waregem", "crest": "ZW", "color": "#2e7d32", "country": "Belgique", "league": "Jupiler Pro League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Belgium%20-%20Jupiler%20Pro%20League/Zulte%20Waregem.png"},
+{"id": "w-arda-kardzhali", "name": "Arda Kardzhali", "crest": "AK", "color": "#0277bd", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/Arda%20Kardzhali.png"},
+{"id": "w-botev-plovdiv", "name": "Botev Plovdiv", "crest": "BP", "color": "#6a1b9a", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/Botev%20Plovdiv.png"},
+{"id": "w-botev-vratsa", "name": "Botev Vratsa", "crest": "BV", "color": "#ef6c00", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/Botev%20Vratsa.png"},
+{"id": "w-cska-1948", "name": "CSKA 1948", "crest": "CSKA", "color": "#f2b705", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/CSKA%201948.png"},
+{"id": "w-cska-sofia", "name": "CSKA Sofia", "crest": "CS", "color": "#f2b705", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/CSKA%20Sofia.png"},
+{"id": "w-cherno-more-varna", "name": "Cherno More Varna", "crest": "CMV", "color": "#37474f", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/Cherno%20More%20Varna.png"},
+{"id": "w-dunav-ruse", "name": "Dunav Ruse", "crest": "DR", "color": "#0057b8", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/Dunav%20Ruse.png"},
+{"id": "w-levski-sofia", "name": "Levski Sofia", "crest": "LS", "color": "#ef6c00", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/Levski%20Sofia.png"},
+{"id": "w-lokomotiv-plovdiv", "name": "Lokomotiv Plovdiv", "crest": "LP", "color": "#00838f", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/Lokomotiv%20Plovdiv.png"},
+{"id": "w-lokomotiv-sofia", "name": "Lokomotiv Sofia", "crest": "LS", "color": "#2e7d32", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/Lokomotiv%20Sofia.png"},
+{"id": "w-ludogorets-razgrad", "name": "Ludogorets Razgrad", "crest": "LR", "color": "#ef6c00", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/Ludogorets%20Razgrad.png"},
+{"id": "w-septemvri-sofia", "name": "Septemvri Sofia", "crest": "SS", "color": "#283593", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/Septemvri%20Sofia.png"},
+{"id": "w-slavia-sofia", "name": "Slavia Sofia", "crest": "SS", "color": "#0057b8", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/Slavia%20Sofia.png"},
+{"id": "w-spartak-varna", "name": "Spartak Varna", "crest": "SV", "color": "#2e7d32", "country": "Bulgarie", "league": "efbet Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Bulgaria%20-%20efbet%20Liga/Spartak%20Varna.png"},
+{"id": "w-gnk-dinamo-zagreb", "name": "GNK Dinamo Zagreb", "crest": "DZ", "color": "#37474f", "country": "Croatie", "league": "SuperSport HNL", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Croatia%20-%20SuperSport%20HNL/GNK%20Dinamo%20Zagreb.png"},
+{"id": "w-hnk-gorica", "name": "HNK Gorica", "crest": "GORI", "color": "#b71c1c", "country": "Croatie", "league": "SuperSport HNL", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Croatia%20-%20SuperSport%20HNL/HNK%20Gorica.png"},
+{"id": "w-hnk-hajduk-split", "name": "HNK Hajduk Split", "crest": "HS", "color": "#ad1457", "country": "Croatie", "league": "SuperSport HNL", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Croatia%20-%20SuperSport%20HNL/HNK%20Hajduk%20Split.png"},
+{"id": "w-hnk-rijeka", "name": "HNK Rijeka", "crest": "RIJE", "color": "#6a1b9a", "country": "Croatie", "league": "SuperSport HNL", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Croatia%20-%20SuperSport%20HNL/HNK%20Rijeka.png"},
+{"id": "w-nk-istra-1961", "name": "NK Istra 1961", "crest": "ISTR", "color": "#e65100", "country": "Croatie", "league": "SuperSport HNL", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Croatia%20-%20SuperSport%20HNL/NK%20Istra%201961.png"},
+{"id": "w-nk-lokomotiva-zagreb", "name": "NK Lokomotiva Zagreb", "crest": "LZ", "color": "#ad1457", "country": "Croatie", "league": "SuperSport HNL", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Croatia%20-%20SuperSport%20HNL/NK%20Lokomotiva%20Zagreb.png"},
+{"id": "w-nk-osijek", "name": "NK Osijek", "crest": "OSIJ", "color": "#b71c1c", "country": "Croatie", "league": "SuperSport HNL", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Croatia%20-%20SuperSport%20HNL/NK%20Osijek.png"},
+{"id": "w-nk-rudes", "name": "NK Rudes", "crest": "RUDE", "color": "#1f8a4c", "country": "Croatie", "league": "SuperSport HNL", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Croatia%20-%20SuperSport%20HNL/NK%20Rudes.png"},
+{"id": "w-nk-varazdin", "name": "NK Varazdin", "crest": "VARA", "color": "#ad1457", "country": "Croatie", "league": "SuperSport HNL", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Croatia%20-%20SuperSport%20HNL/NK%20Varazdin.png"},
+{"id": "w-slaven-belupo-koprivnica", "name": "Slaven Belupo Koprivnica", "crest": "SBK", "color": "#b71c1c", "country": "Croatie", "league": "SuperSport HNL", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Croatia%20-%20SuperSport%20HNL/Slaven%20Belupo%20Koprivnica.png"},
+{"id": "w-1-fc-slovacko", "name": "1.FC Slovacko", "crest": "SLOV", "color": "#e65100", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/1.FC%20Slovacko.png"},
+{"id": "w-ac-sparta-prague", "name": "AC Sparta Prague", "crest": "SP", "color": "#2e7d32", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/AC%20Sparta%20Prague.png"},
+{"id": "w-bohemians-prague-1905", "name": "Bohemians Prague 1905", "crest": "BP", "color": "#b71c1c", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/Bohemians%20Prague%201905.png"},
+{"id": "w-fc-banik-ostrava", "name": "FC Banik Ostrava", "crest": "BO", "color": "#ef6c00", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/FC%20Banik%20Ostrava.png"},
+{"id": "w-fc-hradec-kralove", "name": "FC Hradec Kralove", "crest": "HK", "color": "#283593", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/FC%20Hradec%20Kralove.png"},
+{"id": "w-fc-slovan-liberec", "name": "FC Slovan Liberec", "crest": "SL", "color": "#f2b705", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/FC%20Slovan%20Liberec.png"},
+{"id": "w-fc-viktoria-plzen", "name": "FC Viktoria Plzen", "crest": "VP", "color": "#6a1b9a", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/FC%20Viktoria%20Plzen.png"},
+{"id": "w-fc-zbrojovka-brno", "name": "FC Zbrojovka Brno", "crest": "ZB", "color": "#00838f", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/FC%20Zbrojovka%20Brno.png"},
+{"id": "w-fc-zlin", "name": "FC Zlin", "crest": "ZLIN", "color": "#ad1457", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/FC%20Zlin.png"},
+{"id": "w-fk-jablonec", "name": "FK Jablonec", "crest": "JABL", "color": "#283593", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/FK%20Jablonec.png"},
+{"id": "w-fk-mlada-boleslav", "name": "FK Mlada Boleslav", "crest": "MB", "color": "#0057b8", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/FK%20Mlada%20Boleslav.png"},
+{"id": "w-fk-pardubice", "name": "FK Pardubice", "crest": "PARD", "color": "#b71c1c", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/FK%20Pardubice.png"},
+{"id": "w-fk-teplice", "name": "FK Teplice", "crest": "TEPL", "color": "#b71c1c", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/FK%20Teplice.png"},
+{"id": "w-sk-artis-brno", "name": "SK Artis Brno", "crest": "AB", "color": "#ad1457", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/SK%20Artis%20Brno.png"},
+{"id": "w-sk-sigma-olomouc", "name": "SK Sigma Olomouc", "crest": "SO", "color": "#2e7d32", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/SK%20Sigma%20Olomouc.png"},
+{"id": "w-sk-slavia-prague", "name": "SK Slavia Prague", "crest": "SP", "color": "#ad1457", "country": "Tchéquie", "league": "Chance Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Czech%20Republic%20-%20Chance%20Liga/SK%20Slavia%20Prague.png"},
+{"id": "w-ac-horsens", "name": "AC Horsens", "crest": "HORS", "color": "#6a1b9a", "country": "Danemark", "league": "Superliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Denmark%20-%20Superliga/AC%20Horsens.png"},
+{"id": "w-aarhus-gf", "name": "Aarhus GF", "crest": "AG", "color": "#b71c1c", "country": "Danemark", "league": "Superliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Denmark%20-%20Superliga/Aarhus%20GF.png"},
+{"id": "w-brondby-if", "name": "Bröndby IF", "crest": "BRÖN", "color": "#c8102e", "country": "Danemark", "league": "Superliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Denmark%20-%20Superliga/Br%C3%B6ndby%20IF.png"},
+{"id": "w-fc-copenhagen", "name": "FC Copenhagen", "crest": "COPE", "color": "#2e7d32", "country": "Danemark", "league": "Superliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Denmark%20-%20Superliga/FC%20Copenhagen.png"},
+{"id": "w-fc-midtjylland", "name": "FC Midtjylland", "crest": "MIDT", "color": "#283593", "country": "Danemark", "league": "Superliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Denmark%20-%20Superliga/FC%20Midtjylland.png"},
+{"id": "w-fc-nordsjaelland", "name": "FC Nordsjaelland", "crest": "NORD", "color": "#ef6c00", "country": "Danemark", "league": "Superliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Denmark%20-%20Superliga/FC%20Nordsjaelland.png"},
+{"id": "w-lyngby-boldklub", "name": "Lyngby Boldklub", "crest": "LB", "color": "#00838f", "country": "Danemark", "league": "Superliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Denmark%20-%20Superliga/Lyngby%20Boldklub.png"},
+{"id": "w-odense-boldklub", "name": "Odense Boldklub", "crest": "OB", "color": "#b71c1c", "country": "Danemark", "league": "Superliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Denmark%20-%20Superliga/Odense%20Boldklub.png"},
+{"id": "w-randers-fc", "name": "Randers FC", "crest": "RAND", "color": "#00838f", "country": "Danemark", "league": "Superliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Denmark%20-%20Superliga/Randers%20FC.png"},
+{"id": "w-silkeborg-if", "name": "Silkeborg IF", "crest": "SILK", "color": "#0057b8", "country": "Danemark", "league": "Superliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Denmark%20-%20Superliga/Silkeborg%20IF.png"},
+{"id": "w-sonderjyske-fodbold", "name": "Sönderjyske Fodbold", "crest": "SF", "color": "#c8102e", "country": "Danemark", "league": "Superliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Denmark%20-%20Superliga/S%C3%B6nderjyske%20Fodbold.png"},
+{"id": "w-viborg-ff", "name": "Viborg FF", "crest": "VF", "color": "#2e7d32", "country": "Danemark", "league": "Superliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Denmark%20-%20Superliga/Viborg%20FF.png"},
+{"id": "w-afc-bournemouth", "name": "AFC Bournemouth", "crest": "AB", "color": "#b71c1c", "country": "Angleterre", "league": "Premier League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/England%20-%20Premier%20League/AFC%20Bournemouth.png"},
+{"id": "w-brentford-fc", "name": "Brentford FC", "crest": "BREN", "color": "#0057b8", "country": "Angleterre", "league": "Premier League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/England%20-%20Premier%20League/Brentford%20FC.png"},
+{"id": "w-brighton-hove-albion", "name": "Brighton & Hove Albion", "crest": "B&HA", "color": "#ef6c00", "country": "Angleterre", "league": "Premier League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/England%20-%20Premier%20League/Brighton%20%26%20Hove%20Albion.png"},
+{"id": "w-coventry-city", "name": "Coventry City", "crest": "CC", "color": "#e65100", "country": "Angleterre", "league": "Premier League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/England%20-%20Premier%20League/Coventry%20City.png"},
+{"id": "w-crystal-palace", "name": "Crystal Palace", "crest": "CP", "color": "#2e7d32", "country": "Angleterre", "league": "Premier League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/England%20-%20Premier%20League/Crystal%20Palace.png"},
+{"id": "w-everton-fc", "name": "Everton FC", "crest": "EVER", "color": "#f2b705", "country": "Angleterre", "league": "Premier League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/England%20-%20Premier%20League/Everton%20FC.png"},
+{"id": "w-fulham-fc", "name": "Fulham FC", "crest": "FULH", "color": "#6a1b9a", "country": "Angleterre", "league": "Premier League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/England%20-%20Premier%20League/Fulham%20FC.png"},
+{"id": "w-hull-city", "name": "Hull City", "crest": "HC", "color": "#00838f", "country": "Angleterre", "league": "Premier League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/England%20-%20Premier%20League/Hull%20City.png"},
+{"id": "w-ipswich-town", "name": "Ipswich Town", "crest": "IT", "color": "#1f8a4c", "country": "Angleterre", "league": "Premier League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/England%20-%20Premier%20League/Ipswich%20Town.png"},
+{"id": "w-leeds-united", "name": "Leeds United", "crest": "LU", "color": "#c8102e", "country": "Angleterre", "league": "Premier League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/England%20-%20Premier%20League/Leeds%20United.png"},
+{"id": "w-nottingham-forest", "name": "Nottingham Forest", "crest": "NF", "color": "#6a1b9a", "country": "Angleterre", "league": "Premier League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/England%20-%20Premier%20League/Nottingham%20Forest.png"},
+{"id": "w-sunderland-afc", "name": "Sunderland AFC", "crest": "SA", "color": "#ad1457", "country": "Angleterre", "league": "Premier League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/England%20-%20Premier%20League/Sunderland%20AFC.png"},
+{"id": "w-aj-auxerre", "name": "AJ Auxerre", "crest": "AA", "color": "#c8102e", "country": "France", "league": "Ligue 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/France%20-%20Ligue%201/AJ%20Auxerre.png"},
+{"id": "w-angers-sco", "name": "Angers SCO", "crest": "AS", "color": "#1f8a4c", "country": "France", "league": "Ligue 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/France%20-%20Ligue%201/Angers%20SCO.png"},
+{"id": "w-fc-toulouse", "name": "FC Toulouse", "crest": "TOUL", "color": "#ef6c00", "country": "France", "league": "Ligue 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/France%20-%20Ligue%201/FC%20Toulouse.png"},
+{"id": "w-le-havre-ac", "name": "Le Havre AC", "crest": "HAVR", "color": "#f2b705", "country": "France", "league": "Ligue 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/France%20-%20Ligue%201/Le%20Havre%20AC.png"},
+{"id": "w-le-mans-fc", "name": "Le Mans FC", "crest": "MANS", "color": "#2e7d32", "country": "France", "league": "Ligue 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/France%20-%20Ligue%201/Le%20Mans%20FC.png"},
+{"id": "w-ogc-nice", "name": "OGC Nice", "crest": "ON", "color": "#6a1b9a", "country": "France", "league": "Ligue 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/France%20-%20Ligue%201/OGC%20Nice.png"},
+{"id": "w-rc-strasbourg-alsace", "name": "RC Strasbourg Alsace", "crest": "SA", "color": "#2e7d32", "country": "France", "league": "Ligue 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/France%20-%20Ligue%201/RC%20Strasbourg%20Alsace.png"},
+{"id": "w-stade-brestois-29", "name": "Stade Brestois 29", "crest": "SB", "color": "#37474f", "country": "France", "league": "Ligue 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/France%20-%20Ligue%201/Stade%20Brestois%2029.png"},
+{"id": "w-stade-rennais-fc", "name": "Stade Rennais FC", "crest": "SR", "color": "#0057b8", "country": "France", "league": "Ligue 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/France%20-%20Ligue%201/Stade%20Rennais%20FC.png"},
+{"id": "w-1-fc-koln", "name": "1.FC Köln", "crest": "KÖLN", "color": "#b71c1c", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/1.FC%20K%C3%B6ln.png"},
+{"id": "w-1-fc-union-berlin", "name": "1.FC Union Berlin", "crest": "UB", "color": "#00838f", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/1.FC%20Union%20Berlin.png"},
+{"id": "w-1-fsv-mainz-05", "name": "1.FSV Mainz 05", "crest": "FM", "color": "#00838f", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/1.FSV%20Mainz%2005.png"},
+{"id": "w-borussia-monchengladbach", "name": "Borussia Mönchengladbach", "crest": "BM", "color": "#283593", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/Borussia%20M%C3%B6nchengladbach.png"},
+{"id": "w-eintracht-frankfurt", "name": "Eintracht Frankfurt", "crest": "EF", "color": "#0057b8", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/Eintracht%20Frankfurt.png"},
+{"id": "w-fc-augsburg", "name": "FC Augsburg", "crest": "AUGS", "color": "#ef6c00", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/FC%20Augsburg.png"},
+{"id": "w-fc-schalke-04", "name": "FC Schalke 04", "crest": "SCHA", "color": "#c8102e", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/FC%20Schalke%2004.png"},
+{"id": "w-hamburger-sv", "name": "Hamburger SV", "crest": "HAMB", "color": "#ad1457", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/Hamburger%20SV.png"},
+{"id": "w-sc-freiburg", "name": "SC Freiburg", "crest": "FREI", "color": "#b71c1c", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/SC%20Freiburg.png"},
+{"id": "w-sc-paderborn-07", "name": "SC Paderborn 07", "crest": "PADE", "color": "#1f8a4c", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/SC%20Paderborn%2007.png"},
+{"id": "w-sv-07-elversberg", "name": "SV 07 Elversberg", "crest": "ELVE", "color": "#1f8a4c", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/SV%2007%20Elversberg.png"},
+{"id": "w-sv-werder-bremen", "name": "SV Werder Bremen", "crest": "WB", "color": "#b71c1c", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/SV%20Werder%20Bremen.png"},
+{"id": "w-tsg-1899-hoffenheim", "name": "TSG 1899 Hoffenheim", "crest": "TH", "color": "#b71c1c", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/TSG%201899%20Hoffenheim.png"},
+{"id": "w-vfb-stuttgart", "name": "VfB Stuttgart", "crest": "STUT", "color": "#37474f", "country": "Allemagne", "league": "Bundesliga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Germany%20-%20Bundesliga/VfB%20Stuttgart.png"},
+{"id": "w-ae-kifisia", "name": "AE Kifisia", "crest": "AK", "color": "#c8102e", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/AE%20Kifisia.png"},
+{"id": "w-aek-athens", "name": "AEK Athens", "crest": "AA", "color": "#0057b8", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/AEK%20Athens.png"},
+{"id": "w-aris-thessaloniki", "name": "Aris Thessaloniki", "crest": "AT", "color": "#c8102e", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/Aris%20Thessaloniki.png"},
+{"id": "w-asteras-aktor", "name": "Asteras Aktor", "crest": "AA", "color": "#2e7d32", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/Asteras%20Aktor.png"},
+{"id": "w-atromitos-athens", "name": "Atromitos Athens", "crest": "AA", "color": "#283593", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/Atromitos%20Athens.png"},
+{"id": "w-iraklis-thessaloniki", "name": "Iraklis Thessaloniki", "crest": "IT", "color": "#b71c1c", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/Iraklis%20Thessaloniki.png"},
+{"id": "w-kalamata-fc", "name": "Kalamata FC", "crest": "KALA", "color": "#ad1457", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/Kalamata%20FC.png"},
+{"id": "w-levadiakos", "name": "Levadiakos", "crest": "LEVA", "color": "#b71c1c", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/Levadiakos.png"},
+{"id": "w-ofi-crete", "name": "OFI Crete", "crest": "OC", "color": "#0277bd", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/OFI%20Crete.png"},
+{"id": "w-olympiacos-piraeus", "name": "Olympiacos Piraeus", "crest": "OP", "color": "#b71c1c", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/Olympiacos%20Piraeus.png"},
+{"id": "w-paok-thessaloniki", "name": "PAOK Thessaloniki", "crest": "PT", "color": "#f2b705", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/PAOK%20Thessaloniki.png"},
+{"id": "w-panathinaikos", "name": "Panathinaikos", "crest": "PANA", "color": "#1f8a4c", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/Panathinaikos.png"},
+{"id": "w-panetolikos", "name": "Panetolikos", "crest": "PANE", "color": "#00838f", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/Panetolikos.png"},
+{"id": "w-volos-nfc", "name": "Volos NFC", "crest": "VN", "color": "#0057b8", "country": "Grèce", "league": "Super League 1", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Greece%20-%20Super%20League%201/Volos%20NFC.png"},
+{"id": "w-beitar-jerusalem", "name": "Beitar Jerusalem", "crest": "BJ", "color": "#6a1b9a", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Beitar%20Jerusalem.png"},
+{"id": "w-hapoel-beer-sheva", "name": "Hapoel Beer Sheva", "crest": "HBS", "color": "#6a1b9a", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Hapoel%20Beer%20Sheva.png"},
+{"id": "w-hapoel-haifa", "name": "Hapoel Haifa", "crest": "HH", "color": "#c8102e", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Hapoel%20Haifa.png"},
+{"id": "w-hapoel-jerusalem", "name": "Hapoel Jerusalem", "crest": "HJ", "color": "#283593", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Hapoel%20Jerusalem.png"},
+{"id": "w-hapoel-petah-tikva", "name": "Hapoel Petah Tikva", "crest": "HPT", "color": "#f2b705", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Hapoel%20Petah%20Tikva.png"},
+{"id": "w-hapoel-ramat-gan", "name": "Hapoel Ramat Gan", "crest": "HRG", "color": "#0277bd", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Hapoel%20Ramat%20Gan.png"},
+{"id": "w-hapoel-tel-aviv", "name": "Hapoel Tel Aviv", "crest": "HTA", "color": "#37474f", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Hapoel%20Tel%20Aviv.png"},
+{"id": "w-ihud-bnei-sakhnin", "name": "Ihud Bnei Sakhnin", "crest": "IBS", "color": "#0277bd", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Ihud%20Bnei%20Sakhnin.png"},
+{"id": "w-ironi-kiryat-shmona", "name": "Ironi Kiryat Shmona", "crest": "IKS", "color": "#b71c1c", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Ironi%20Kiryat%20Shmona.png"},
+{"id": "w-ironi-tiberias", "name": "Ironi Tiberias", "crest": "IT", "color": "#f2b705", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Ironi%20Tiberias.png"},
+{"id": "w-maccabi-haifa", "name": "Maccabi Haifa", "crest": "MH", "color": "#283593", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Maccabi%20Haifa.png"},
+{"id": "w-maccabi-netanya", "name": "Maccabi Netanya", "crest": "MN", "color": "#ad1457", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Maccabi%20Netanya.png"},
+{"id": "w-maccabi-petah-tikva", "name": "Maccabi Petah Tikva", "crest": "MPT", "color": "#1f8a4c", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Maccabi%20Petah%20Tikva.png"},
+{"id": "w-maccabi-tel-aviv", "name": "Maccabi Tel Aviv", "crest": "MTA", "color": "#00838f", "country": "Israël", "league": "Ligat ha'Al", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Israel%20-%20Ligat%20ha%27Al/Maccabi%20Tel%20Aviv.png"},
+{"id": "w-ac-monza", "name": "AC Monza", "crest": "MONZ", "color": "#ef6c00", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/AC%20Monza.png"},
+{"id": "w-acf-fiorentina", "name": "ACF Fiorentina", "crest": "AF", "color": "#0057b8", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/ACF%20Fiorentina.png"},
+{"id": "w-atalanta-bc", "name": "Atalanta BC", "crest": "AB", "color": "#ad1457", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/Atalanta%20BC.png"},
+{"id": "w-bologna-fc-1909", "name": "Bologna FC 1909", "crest": "BOLO", "color": "#2e7d32", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/Bologna%20FC%201909.png"},
+{"id": "w-cagliari-calcio", "name": "Cagliari Calcio", "crest": "CC", "color": "#0057b8", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/Cagliari%20Calcio.png"},
+{"id": "w-como-1907", "name": "Como 1907", "crest": "COMO", "color": "#ef6c00", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/Como%201907.png"},
+{"id": "w-frosinone-calcio", "name": "Frosinone Calcio", "crest": "FC", "color": "#f2b705", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/Frosinone%20Calcio.png"},
+{"id": "w-genoa-cfc", "name": "Genoa CFC", "crest": "GC", "color": "#e65100", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/Genoa%20CFC.png"},
+{"id": "w-parma-calcio-1913", "name": "Parma Calcio 1913", "crest": "PC", "color": "#ad1457", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/Parma%20Calcio%201913.png"},
+{"id": "w-ss-lazio", "name": "SS Lazio", "crest": "LAZI", "color": "#1f8a4c", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/SS%20Lazio.png"},
+{"id": "w-torino-fc", "name": "Torino FC", "crest": "TORI", "color": "#0057b8", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/Torino%20FC.png"},
+{"id": "w-us-lecce", "name": "US Lecce", "crest": "LECC", "color": "#e65100", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/US%20Lecce.png"},
+{"id": "w-us-sassuolo", "name": "US Sassuolo", "crest": "SASS", "color": "#ad1457", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/US%20Sassuolo.png"},
+{"id": "w-udinese-calcio", "name": "Udinese Calcio", "crest": "UC", "color": "#b71c1c", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/Udinese%20Calcio.png"},
+{"id": "w-venezia-fc", "name": "Venezia FC", "crest": "VENE", "color": "#283593", "country": "Italie", "league": "Serie A", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Italy%20-%20Serie%20A/Venezia%20FC.png"},
+{"id": "w-ado-den-haag", "name": "ADO Den Haag", "crest": "ADH", "color": "#283593", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/ADO%20Den%20Haag.png"},
+{"id": "w-az-alkmaar", "name": "AZ Alkmaar", "crest": "AA", "color": "#c8102e", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/AZ%20Alkmaar.png"},
+{"id": "w-excelsior-rotterdam", "name": "Excelsior Rotterdam", "crest": "ER", "color": "#00838f", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/Excelsior%20Rotterdam.png"},
+{"id": "w-fc-groningen", "name": "FC Groningen", "crest": "GRON", "color": "#6a1b9a", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/FC%20Groningen.png"},
+{"id": "w-fc-twente-enschede", "name": "FC Twente Enschede", "crest": "TE", "color": "#2e7d32", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/FC%20Twente%20Enschede.png"},
+{"id": "w-fc-utrecht", "name": "FC Utrecht", "crest": "UTRE", "color": "#c8102e", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/FC%20Utrecht.png"},
+{"id": "w-feyenoord-rotterdam", "name": "Feyenoord Rotterdam", "crest": "FR", "color": "#b71c1c", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/Feyenoord%20Rotterdam.png"},
+{"id": "w-fortuna-sittard", "name": "Fortuna Sittard", "crest": "FS", "color": "#b71c1c", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/Fortuna%20Sittard.png"},
+{"id": "w-go-ahead-eagles", "name": "Go Ahead Eagles", "crest": "GAE", "color": "#1f8a4c", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/Go%20Ahead%20Eagles.png"},
+{"id": "w-nec-nijmegen", "name": "NEC Nijmegen", "crest": "NN", "color": "#1f8a4c", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/NEC%20Nijmegen.png"},
+{"id": "w-pec-zwolle", "name": "PEC Zwolle", "crest": "PZ", "color": "#00838f", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/PEC%20Zwolle.png"},
+{"id": "w-sc-cambuur-leeuwarden", "name": "SC Cambuur Leeuwarden", "crest": "CL", "color": "#2e7d32", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/SC%20Cambuur%20Leeuwarden.png"},
+{"id": "w-sc-heerenveen", "name": "SC Heerenveen", "crest": "HEER", "color": "#0277bd", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/SC%20Heerenveen.png"},
+{"id": "w-sc-telstar", "name": "SC Telstar", "crest": "TELS", "color": "#b71c1c", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/SC%20Telstar.png"},
+{"id": "w-sparta-rotterdam", "name": "Sparta Rotterdam", "crest": "SR", "color": "#c8102e", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/Sparta%20Rotterdam.png"},
+{"id": "w-willem-ii-tilburg", "name": "Willem II Tilburg", "crest": "WIT", "color": "#6a1b9a", "country": "Pays-Bas", "league": "Eredivisie", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Netherlands%20-%20Eredivisie/Willem%20II%20Tilburg.png"},
+{"id": "w-aalesunds-fk", "name": "Aalesunds FK", "crest": "AALE", "color": "#2e7d32", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/Aalesunds%20FK.png"},
+{"id": "w-fk-bodglimt", "name": "FK BodøGlimt", "crest": "BODØ", "color": "#f2b705", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/FK%20Bod%C3%B8Glimt.png"},
+{"id": "w-fredrikstad-fk", "name": "Fredrikstad FK", "crest": "FRED", "color": "#2e7d32", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/Fredrikstad%20FK.png"},
+{"id": "w-hamarkameratene", "name": "Hamarkameratene", "crest": "HAMA", "color": "#1f8a4c", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/Hamarkameratene.png"},
+{"id": "w-ik-start", "name": "IK Start", "crest": "STAR", "color": "#ad1457", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/IK%20Start.png"},
+{"id": "w-kfum-kameratene-oslo", "name": "KFUM-Kameratene Oslo", "crest": "KKO", "color": "#6a1b9a", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/KFUM-Kameratene%20Oslo.png"},
+{"id": "w-kristiansund-bk", "name": "Kristiansund BK", "crest": "KRIS", "color": "#f2b705", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/Kristiansund%20BK.png"},
+{"id": "w-lillestrm-sk", "name": "Lillestrøm SK", "crest": "LILL", "color": "#ad1457", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/Lillestr%C3%B8m%20SK.png"},
+{"id": "w-molde-fk", "name": "Molde FK", "crest": "MOLD", "color": "#ef6c00", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/Molde%20FK.png"},
+{"id": "w-rosenborg-bk", "name": "Rosenborg BK", "crest": "ROSE", "color": "#37474f", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/Rosenborg%20BK.png"},
+{"id": "w-sk-brann", "name": "SK Brann", "crest": "BRAN", "color": "#2e7d32", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/SK%20Brann.png"},
+{"id": "w-sandefjord-fotball", "name": "Sandefjord Fotball", "crest": "SAND", "color": "#37474f", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/Sandefjord%20Fotball.png"},
+{"id": "w-sarpsborg-08-ff", "name": "Sarpsborg 08 FF", "crest": "SF", "color": "#6a1b9a", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/Sarpsborg%2008%20FF.png"},
+{"id": "w-troms-il", "name": "Tromsø IL", "crest": "TI", "color": "#e65100", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/Troms%C3%B8%20IL.png"},
+{"id": "w-viking-fk", "name": "Viking FK", "crest": "VIKI", "color": "#c8102e", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/Viking%20FK.png"},
+{"id": "w-valerenga-fotball-elite", "name": "Vålerenga Fotball Elite", "crest": "VÅLE", "color": "#ad1457", "country": "Norvège", "league": "Eliteserien", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Norway%20-%20Eliteserien/V%C3%A5lerenga%20Fotball%20Elite.png"},
+{"id": "w-cracovia", "name": "Cracovia", "crest": "CRAC", "color": "#1f8a4c", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Cracovia.png"},
+{"id": "w-gks-katowice", "name": "GKS Katowice", "crest": "GK", "color": "#0057b8", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/GKS%20Katowice.png"},
+{"id": "w-gornik-zabrze", "name": "Górnik Zabrze", "crest": "GZ", "color": "#00838f", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/G%C3%B3rnik%20Zabrze.png"},
+{"id": "w-jagiellonia-bialystok", "name": "Jagiellonia Bialystok", "crest": "JB", "color": "#00838f", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Jagiellonia%20Bialystok.png"},
+{"id": "w-korona-kielce", "name": "Korona Kielce", "crest": "KK", "color": "#2e7d32", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Korona%20Kielce.png"},
+{"id": "w-lech-poznan", "name": "Lech Poznan", "crest": "LP", "color": "#0277bd", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Lech%20Poznan.png"},
+{"id": "w-legia-warszawa", "name": "Legia Warszawa", "crest": "LW", "color": "#37474f", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Legia%20Warszawa.png"},
+{"id": "w-motor-lublin", "name": "Motor Lublin", "crest": "ML", "color": "#0277bd", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Motor%20Lublin.png"},
+{"id": "w-piast-gliwice", "name": "Piast Gliwice", "crest": "PG", "color": "#00838f", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Piast%20Gliwice.png"},
+{"id": "w-pogon-szczecin", "name": "Pogon Szczecin", "crest": "PS", "color": "#0057b8", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Pogon%20Szczecin.png"},
+{"id": "w-radomiak-radom", "name": "Radomiak Radom", "crest": "RR", "color": "#37474f", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Radomiak%20Radom.png"},
+{"id": "w-rakow-czestochowa", "name": "Raków Częstochowa", "crest": "RC", "color": "#283593", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Rak%C3%B3w%20Cz%C4%99stochowa.png"},
+{"id": "w-slask-wroclaw", "name": "Slask Wroclaw", "crest": "SW", "color": "#ef6c00", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Slask%20Wroclaw.png"},
+{"id": "w-widzew-lodz", "name": "Widzew Lodz", "crest": "WL", "color": "#e65100", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Widzew%20Lodz.png"},
+{"id": "w-wieczysta-krakow", "name": "Wieczysta Krakow", "crest": "WK", "color": "#37474f", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Wieczysta%20Krakow.png"},
+{"id": "w-wisla-krakow", "name": "Wisla Kraków", "crest": "WK", "color": "#1f8a4c", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Wisla%20Krak%C3%B3w.png"},
+{"id": "w-wisla-plock", "name": "Wisla Plock", "crest": "WP", "color": "#37474f", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Wisla%20Plock.png"},
+{"id": "w-zaglebie-lubin", "name": "Zaglebie Lubin", "crest": "ZL", "color": "#00838f", "country": "Pologne", "league": "Ekstraklasa", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Poland%20-%20PKO%20BP%20Ekstraklasa/Zaglebie%20Lubin.png"},
+{"id": "w-academico-viseu-fc", "name": "Académico Viseu FC", "crest": "AV", "color": "#2e7d32", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/Acad%C3%A9mico%20Viseu%20FC.png"},
+{"id": "w-cd-nacional", "name": "CD Nacional", "crest": "NACI", "color": "#283593", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/CD%20Nacional.png"},
+{"id": "w-cd-santa-clara", "name": "CD Santa Clara", "crest": "SC", "color": "#1f8a4c", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/CD%20Santa%20Clara.png"},
+{"id": "w-cf-estrela-amadora", "name": "CF Estrela Amadora", "crest": "EA", "color": "#0277bd", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/CF%20Estrela%20Amadora.png"},
+{"id": "w-cs-maritimo", "name": "CS Marítimo", "crest": "CM", "color": "#ad1457", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/CS%20Mar%C3%ADtimo.png"},
+{"id": "w-casa-pia-ac", "name": "Casa Pia AC", "crest": "CP", "color": "#e65100", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/Casa%20Pia%20AC.png"},
+{"id": "w-fc-alverca", "name": "FC Alverca", "crest": "ALVE", "color": "#b71c1c", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/FC%20Alverca.png"},
+{"id": "w-fc-arouca", "name": "FC Arouca", "crest": "AROU", "color": "#1f8a4c", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/FC%20Arouca.png"},
+{"id": "w-fc-famalicao", "name": "FC Famalicão", "crest": "FAMA", "color": "#2e7d32", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/FC%20Famalic%C3%A3o.png"},
+{"id": "w-gd-estoril-praia", "name": "GD Estoril Praia", "crest": "GEP", "color": "#6a1b9a", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/GD%20Estoril%20Praia.png"},
+{"id": "w-gil-vicente-fc", "name": "Gil Vicente FC", "crest": "GV", "color": "#0277bd", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/Gil%20Vicente%20FC.png"},
+{"id": "w-moreirense-fc", "name": "Moreirense FC", "crest": "MORE", "color": "#37474f", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/Moreirense%20FC.png"},
+{"id": "w-rio-ave-fc", "name": "Rio Ave FC", "crest": "RA", "color": "#283593", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/Rio%20Ave%20FC.png"},
+{"id": "w-sc-braga", "name": "SC Braga", "crest": "BRAG", "color": "#f2b705", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/SC%20Braga.png"},
+{"id": "w-vitoria-guimaraes-sc", "name": "Vitória Guimarães SC", "crest": "VG", "color": "#c8102e", "country": "Portugal", "league": "Primeira Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Portugal%20-%20Liga%20Portugal/Vit%C3%B3ria%20Guimar%C3%A3es%20SC.png"},
+{"id": "w-acsc-fc-arges", "name": "ACSC FC Arges", "crest": "AA", "color": "#283593", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/ACSC%20FC%20Arges.png"},
+{"id": "w-cfr-cluj", "name": "CFR Cluj", "crest": "CC", "color": "#0277bd", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/CFR%20Cluj.png"},
+{"id": "w-corvinul-hunedoara", "name": "Corvinul Hunedoara", "crest": "CH", "color": "#6a1b9a", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/Corvinul%20Hunedoara.png"},
+{"id": "w-fc-botosani", "name": "FC Botosani", "crest": "BOTO", "color": "#e65100", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/FC%20Botosani.png"},
+{"id": "w-fc-dinamo-1948", "name": "FC Dinamo 1948", "crest": "DINA", "color": "#00838f", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/FC%20Dinamo%201948.png"},
+{"id": "w-fc-rapid-1923", "name": "FC Rapid 1923", "crest": "RAPI", "color": "#00838f", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/FC%20Rapid%201923.png"},
+{"id": "w-fc-universitatea-cluj", "name": "FC Universitatea Cluj", "crest": "UC", "color": "#00838f", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/FC%20Universitatea%20Cluj.png"},
+{"id": "w-fc-voluntari", "name": "FC Voluntari", "crest": "VOLU", "color": "#37474f", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/FC%20Voluntari.png"},
+{"id": "w-fcsb", "name": "FCSB", "crest": "FCSB", "color": "#0277bd", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/FCSB.png"},
+{"id": "w-fcv-farul-constanta", "name": "FCV Farul Constanta", "crest": "FFC", "color": "#283593", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/FCV%20Farul%20Constanta.png"},
+{"id": "w-fk-csikszereda-miercurea-ciuc", "name": "FK Csikszereda Miercurea Ciuc", "crest": "CMC", "color": "#37474f", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/FK%20Csikszereda%20Miercurea%20Ciuc.png"},
+{"id": "w-petrolul-ploiesti", "name": "Petrolul Ploiesti", "crest": "PP", "color": "#283593", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/Petrolul%20Ploiesti.png"},
+{"id": "w-sc-otelul-galati", "name": "SC Otelul Galati", "crest": "OG", "color": "#1f8a4c", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/SC%20Otelul%20Galati.png"},
+{"id": "w-sepsi-osk-sf-gheorghe", "name": "Sepsi OSK Sf. Gheorghe", "crest": "SOSG", "color": "#e65100", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/Sepsi%20OSK%20Sf.%20Gheorghe.png"},
+{"id": "w-uta-arad", "name": "UTA Arad", "crest": "UA", "color": "#e65100", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/UTA%20Arad.png"},
+{"id": "w-universitatea-craiova", "name": "Universitatea Craiova", "crest": "UC", "color": "#c8102e", "country": "Roumanie", "league": "SuperLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Romania%20-%20SuperLiga/Universitatea%20Craiova.png"},
+{"id": "w-akhmat-grozny", "name": "Akhmat Grozny", "crest": "AG", "color": "#f2b705", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/Akhmat%20Grozny.png"},
+{"id": "w-akron-tolyatti", "name": "Akron Tolyatti", "crest": "AT", "color": "#c8102e", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/Akron%20Tolyatti.png"},
+{"id": "w-baltika-kaliningrad", "name": "Baltika Kaliningrad", "crest": "BK", "color": "#6a1b9a", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/Baltika%20Kaliningrad.png"},
+{"id": "w-cska-moscow", "name": "CSKA Moscow", "crest": "CM", "color": "#283593", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/CSKA%20Moscow.png"},
+{"id": "w-dinamo-makhachkala", "name": "Dinamo Makhachkala", "crest": "DM", "color": "#ef6c00", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/Dinamo%20Makhachkala.png"},
+{"id": "w-dynamo-moscow", "name": "Dynamo Moscow", "crest": "DM", "color": "#f2b705", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/Dynamo%20Moscow.png"},
+{"id": "w-fc-krasnodar", "name": "FC Krasnodar", "crest": "KRAS", "color": "#6a1b9a", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/FC%20Krasnodar.png"},
+{"id": "w-fc-orenburg", "name": "FC Orenburg", "crest": "OREN", "color": "#1f8a4c", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/FC%20Orenburg.png"},
+{"id": "w-fc-rostov", "name": "FC Rostov", "crest": "ROST", "color": "#2e7d32", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/FC%20Rostov.png"},
+{"id": "w-fakel-voronezh", "name": "Fakel Voronezh", "crest": "FV", "color": "#37474f", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/Fakel%20Voronezh.png"},
+{"id": "w-krylya-sovetov-samara", "name": "Krylya Sovetov Samara", "crest": "KSS", "color": "#1f8a4c", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/Krylya%20Sovetov%20Samara.png"},
+{"id": "w-lokomotiv-moscow", "name": "Lokomotiv Moscow", "crest": "LM", "color": "#2e7d32", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/Lokomotiv%20Moscow.png"},
+{"id": "w-rodina-moscow", "name": "Rodina Moscow", "crest": "RM", "color": "#00838f", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/Rodina%20Moscow.png"},
+{"id": "w-rubin-kazan", "name": "Rubin Kazan", "crest": "RK", "color": "#e65100", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/Rubin%20Kazan.png"},
+{"id": "w-spartak-moscow", "name": "Spartak Moscow", "crest": "SM", "color": "#1f8a4c", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/Spartak%20Moscow.png"},
+{"id": "w-zenit-st-petersburg", "name": "Zenit St. Petersburg", "crest": "ZSP", "color": "#00838f", "country": "Russie", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Russia%20-%20Premier%20Liga/Zenit%20St.%20Petersburg.png"},
+{"id": "w-aberdeen-fc", "name": "Aberdeen FC", "crest": "ABER", "color": "#00838f", "country": "Écosse", "league": "Premiership", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Scotland%20-%20Scottish%20Premiership/Aberdeen%20FC.png"},
+{"id": "w-dundee-fc", "name": "Dundee FC", "crest": "DUND", "color": "#f2b705", "country": "Écosse", "league": "Premiership", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Scotland%20-%20Scottish%20Premiership/Dundee%20FC.png"},
+{"id": "w-dundee-united-fc", "name": "Dundee United FC", "crest": "DU", "color": "#283593", "country": "Écosse", "league": "Premiership", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Scotland%20-%20Scottish%20Premiership/Dundee%20United%20FC.png"},
+{"id": "w-falkirk-fc", "name": "Falkirk FC", "crest": "FALK", "color": "#37474f", "country": "Écosse", "league": "Premiership", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Scotland%20-%20Scottish%20Premiership/Falkirk%20FC.png"},
+{"id": "w-heart-of-midlothian-fc", "name": "Heart of Midlothian FC", "crest": "HM", "color": "#1f8a4c", "country": "Écosse", "league": "Premiership", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Scotland%20-%20Scottish%20Premiership/Heart%20of%20Midlothian%20FC.png"},
+{"id": "w-hibernian-fc", "name": "Hibernian FC", "crest": "HIBE", "color": "#c8102e", "country": "Écosse", "league": "Premiership", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Scotland%20-%20Scottish%20Premiership/Hibernian%20FC.png"},
+{"id": "w-kilmarnock-fc", "name": "Kilmarnock FC", "crest": "KILM", "color": "#283593", "country": "Écosse", "league": "Premiership", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Scotland%20-%20Scottish%20Premiership/Kilmarnock%20FC.png"},
+{"id": "w-motherwell-fc", "name": "Motherwell FC", "crest": "MOTH", "color": "#c8102e", "country": "Écosse", "league": "Premiership", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Scotland%20-%20Scottish%20Premiership/Motherwell%20FC.png"},
+{"id": "w-rangers-fc", "name": "Rangers FC", "crest": "RANG", "color": "#2e7d32", "country": "Écosse", "league": "Premiership", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Scotland%20-%20Scottish%20Premiership/Rangers%20FC.png"},
+{"id": "w-st-johnstone-fc", "name": "St. Johnstone FC", "crest": "SJ", "color": "#00838f", "country": "Écosse", "league": "Premiership", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Scotland%20-%20Scottish%20Premiership/St.%20Johnstone%20FC.png"},
+{"id": "w-st-mirren-fc", "name": "St. Mirren FC", "crest": "SM", "color": "#6a1b9a", "country": "Écosse", "league": "Premiership", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Scotland%20-%20Scottish%20Premiership/St.%20Mirren%20FC.png"},
+{"id": "w-fk-cukaricki", "name": "FK Cukaricki", "crest": "CUKA", "color": "#ad1457", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/FK%20Cukaricki.png"},
+{"id": "w-fk-imt-belgrad", "name": "FK IMT Belgrad", "crest": "IB", "color": "#1f8a4c", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/FK%20IMT%20Belgrad.png"},
+{"id": "w-fk-macva-sabac", "name": "FK Macva Sabac", "crest": "MS", "color": "#b71c1c", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/FK%20Macva%20Sabac.png"},
+{"id": "w-fk-mladost-lucani", "name": "FK Mladost Lucani", "crest": "ML", "color": "#ef6c00", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/FK%20Mladost%20Lucani.png"},
+{"id": "w-fk-novi-pazar", "name": "FK Novi Pazar", "crest": "NP", "color": "#b71c1c", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/FK%20Novi%20Pazar.png"},
+{"id": "w-fk-partizan-belgrade", "name": "FK Partizan Belgrade", "crest": "PB", "color": "#37474f", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/FK%20Partizan%20Belgrade.png"},
+{"id": "w-fk-radnicki-1923-kragujevac", "name": "FK Radnicki 1923 Kragujevac", "crest": "RK", "color": "#e65100", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/FK%20Radnicki%201923%20Kragujevac.png"},
+{"id": "w-fk-radnicki-nis", "name": "FK Radnicki Nis", "crest": "RN", "color": "#1f8a4c", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/FK%20Radnicki%20Nis.png"},
+{"id": "w-fk-radnik-surdulica", "name": "FK Radnik Surdulica", "crest": "RS", "color": "#f2b705", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/FK%20Radnik%20Surdulica.png"},
+{"id": "w-fk-vojvodina-novi-sad", "name": "FK Vojvodina Novi Sad", "crest": "VNS", "color": "#2e7d32", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/FK%20Vojvodina%20Novi%20Sad.png"},
+{"id": "w-fk-zeleznicar-pancevo", "name": "FK Zeleznicar Pancevo", "crest": "ZP", "color": "#00838f", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/FK%20Zeleznicar%20Pancevo.png"},
+{"id": "w-fk-zemun", "name": "FK Zemun", "crest": "ZEMU", "color": "#37474f", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/FK%20Zemun.png"},
+{"id": "w-ofk-beograd", "name": "OFK Beograd", "crest": "OB", "color": "#0277bd", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/OFK%20Beograd.png"},
+{"id": "w-red-star-belgrade", "name": "Red Star Belgrade", "crest": "RSB", "color": "#ef6c00", "country": "Serbie", "league": "Super liga Srbije", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Serbia%20-%20Super%20liga%20Srbije/Red%20Star%20Belgrade.png"},
+{"id": "w-athletic-bilbao", "name": "Athletic Bilbao", "crest": "AB", "color": "#b71c1c", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Athletic%20Bilbao.png"},
+{"id": "w-atletico-de-madrid", "name": "Atlético de Madrid", "crest": "AM", "color": "#f2b705", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Atl%C3%A9tico%20de%20Madrid.png"},
+{"id": "w-ca-osasuna", "name": "CA Osasuna", "crest": "CO", "color": "#c8102e", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/CA%20Osasuna.png"},
+{"id": "w-celta-de-vigo", "name": "Celta de Vigo", "crest": "CV", "color": "#c8102e", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Celta%20de%20Vigo.png"},
+{"id": "w-deportivo-a-coruna", "name": "Deportivo A Coruña", "crest": "DAC", "color": "#e65100", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Deportivo%20A%20Coru%C3%B1a.png"},
+{"id": "w-deportivo-alaves", "name": "Deportivo Alavés", "crest": "DA", "color": "#b71c1c", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Deportivo%20Alav%C3%A9s.png"},
+{"id": "w-elche-cf", "name": "Elche CF", "crest": "ELCH", "color": "#2e7d32", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Elche%20CF.png"},
+{"id": "w-getafe-cf", "name": "Getafe CF", "crest": "GETA", "color": "#00838f", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Getafe%20CF.png"},
+{"id": "w-levante-ud", "name": "Levante UD", "crest": "LEVA", "color": "#c8102e", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Levante%20UD.png"},
+{"id": "w-malaga-cf", "name": "Málaga CF", "crest": "MÁLA", "color": "#ad1457", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/M%C3%A1laga%20CF.png"},
+{"id": "w-rcd-espanyol-barcelona", "name": "RCD Espanyol Barcelona", "crest": "REB", "color": "#0057b8", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/RCD%20Espanyol%20Barcelona.png"},
+{"id": "w-racing-santander", "name": "Racing Santander", "crest": "RS", "color": "#f2b705", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Racing%20Santander.png"},
+{"id": "w-rayo-vallecano", "name": "Rayo Vallecano", "crest": "RV", "color": "#ad1457", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Rayo%20Vallecano.png"},
+{"id": "w-real-betis-balompie", "name": "Real Betis Balompié", "crest": "RBB", "color": "#37474f", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Real%20Betis%20Balompi%C3%A9.png"},
+{"id": "w-real-sociedad", "name": "Real Sociedad", "crest": "RS", "color": "#1f8a4c", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Real%20Sociedad.png"},
+{"id": "w-sevilla-fc", "name": "Sevilla FC", "crest": "SEVI", "color": "#ef6c00", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Sevilla%20FC.png"},
+{"id": "w-valencia-cf", "name": "Valencia CF", "crest": "VALE", "color": "#1f8a4c", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Valencia%20CF.png"},
+{"id": "w-villarreal-cf", "name": "Villarreal CF", "crest": "VILL", "color": "#37474f", "country": "Espagne", "league": "LaLiga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Spain%20-%20LaLiga/Villarreal%20CF.png"},
+{"id": "w-aik", "name": "AIK", "crest": "AIK", "color": "#1f8a4c", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/AIK.png"},
+{"id": "w-bk-hacken", "name": "BK Häcken", "crest": "HÄCK", "color": "#b71c1c", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/BK%20H%C3%A4cken.png"},
+{"id": "w-degerfors-if", "name": "Degerfors IF", "crest": "DEGE", "color": "#2e7d32", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/Degerfors%20IF.png"},
+{"id": "w-djurgardens-if", "name": "Djurgårdens IF", "crest": "DJUR", "color": "#ef6c00", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/Djurg%C3%A5rdens%20IF.png"},
+{"id": "w-gais", "name": "GAIS", "crest": "GAIS", "color": "#6a1b9a", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/GAIS.png"},
+{"id": "w-halmstads-bk", "name": "Halmstads BK", "crest": "HALM", "color": "#6a1b9a", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/Halmstads%20BK.png"},
+{"id": "w-hammarby-if", "name": "Hammarby IF", "crest": "HAMM", "color": "#0057b8", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/Hammarby%20IF.png"},
+{"id": "w-if-brommapojkarna", "name": "IF Brommapojkarna", "crest": "BROM", "color": "#e65100", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/IF%20Brommapojkarna.png"},
+{"id": "w-if-elfsborg", "name": "IF Elfsborg", "crest": "ELFS", "color": "#37474f", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/IF%20Elfsborg.png"},
+{"id": "w-ifk-goteborg", "name": "IFK Göteborg", "crest": "IG", "color": "#ad1457", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/IFK%20G%C3%B6teborg.png"},
+{"id": "w-ik-sirius", "name": "IK Sirius", "crest": "SIRI", "color": "#f2b705", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/IK%20Sirius.png"},
+{"id": "w-kalmar-ff", "name": "Kalmar FF", "crest": "KF", "color": "#e65100", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/Kalmar%20FF.png"},
+{"id": "w-malmo-ff", "name": "Malmö FF", "crest": "MF", "color": "#0057b8", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/Malm%C3%B6%20FF.png"},
+{"id": "w-mjallby-aif", "name": "Mjällby AIF", "crest": "MA", "color": "#b71c1c", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/Mj%C3%A4llby%20AIF.png"},
+{"id": "w-vasteras-sk", "name": "Västerås SK", "crest": "VÄST", "color": "#c8102e", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/V%C3%A4ster%C3%A5s%20SK.png"},
+{"id": "w-orgryte-is", "name": "Örgryte IS", "crest": "ÖI", "color": "#6a1b9a", "country": "Suède", "league": "Allsvenskan", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Sweden%20-%20Allsvenskan/%C3%96rgryte%20IS.png"},
+{"id": "w-bsc-young-boys", "name": "BSC Young Boys", "crest": "YB", "color": "#ef6c00", "country": "Suisse", "league": "Super League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Switzerland%20-%20Super%20League/BSC%20Young%20Boys.png"},
+{"id": "w-fc-basel-1893", "name": "FC Basel 1893", "crest": "BASE", "color": "#f2b705", "country": "Suisse", "league": "Super League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Switzerland%20-%20Super%20League/FC%20Basel%201893.png"},
+{"id": "w-fc-lausanne-sport", "name": "FC Lausanne-Sport", "crest": "LS", "color": "#2e7d32", "country": "Suisse", "league": "Super League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Switzerland%20-%20Super%20League/FC%20Lausanne-Sport.png"},
+{"id": "w-fc-lugano", "name": "FC Lugano", "crest": "LUGA", "color": "#c8102e", "country": "Suisse", "league": "Super League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Switzerland%20-%20Super%20League/FC%20Lugano.png"},
+{"id": "w-fc-luzern", "name": "FC Luzern", "crest": "LUZE", "color": "#6a1b9a", "country": "Suisse", "league": "Super League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Switzerland%20-%20Super%20League/FC%20Luzern.png"},
+{"id": "w-fc-sion", "name": "FC Sion", "crest": "SION", "color": "#ad1457", "country": "Suisse", "league": "Super League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Switzerland%20-%20Super%20League/FC%20Sion.png"},
+{"id": "w-fc-st-gallen-1879", "name": "FC St. Gallen 1879", "crest": "SG", "color": "#c8102e", "country": "Suisse", "league": "Super League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Switzerland%20-%20Super%20League/FC%20St.%20Gallen%201879.png"},
+{"id": "w-fc-thun", "name": "FC Thun", "crest": "THUN", "color": "#37474f", "country": "Suisse", "league": "Super League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Switzerland%20-%20Super%20League/FC%20Thun.png"},
+{"id": "w-fc-vaduz", "name": "FC Vaduz", "crest": "VADU", "color": "#37474f", "country": "Suisse", "league": "Super League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Switzerland%20-%20Super%20League/FC%20Vaduz.png"},
+{"id": "w-fc-zurich", "name": "FC Zürich", "crest": "ZÜRI", "color": "#37474f", "country": "Suisse", "league": "Super League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Switzerland%20-%20Super%20League/FC%20Z%C3%BCrich.png"},
+{"id": "w-grasshopper-club-zurich", "name": "Grasshopper Club Zurich", "crest": "GCZ", "color": "#6a1b9a", "country": "Suisse", "league": "Super League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Switzerland%20-%20Super%20League/Grasshopper%20Club%20Zurich.png"},
+{"id": "w-servette-fc", "name": "Servette FC", "crest": "SERV", "color": "#2e7d32", "country": "Suisse", "league": "Super League", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Switzerland%20-%20Super%20League/Servette%20FC.png"},
+{"id": "w-alanyaspor", "name": "Alanyaspor", "crest": "ALAN", "color": "#c8102e", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Alanyaspor.png"},
+{"id": "w-amed-sk", "name": "Amed SK", "crest": "AMED", "color": "#ef6c00", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Amed%20SK.png"},
+{"id": "w-basaksehir-fk", "name": "Basaksehir FK", "crest": "BASA", "color": "#1f8a4c", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Basaksehir%20FK.png"},
+{"id": "w-besiktas-jk", "name": "Besiktas JK", "crest": "BJ", "color": "#c8102e", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Besiktas%20JK.png"},
+{"id": "w-caykur-rizespor", "name": "Caykur Rizespor", "crest": "CR", "color": "#2e7d32", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Caykur%20Rizespor.png"},
+{"id": "w-corum-fk", "name": "Corum FK", "crest": "CORU", "color": "#e65100", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Corum%20FK.png"},
+{"id": "w-erzurumspor-fk", "name": "Erzurumspor FK", "crest": "ERZU", "color": "#e65100", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Erzurumspor%20FK.png"},
+{"id": "w-eyupspor", "name": "Eyüpspor", "crest": "EYÜP", "color": "#0277bd", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Ey%C3%BCpspor.png"},
+{"id": "w-gaziantep-fk", "name": "Gaziantep FK", "crest": "GAZI", "color": "#00838f", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Gaziantep%20FK.png"},
+{"id": "w-genclerbirligi-ankara", "name": "Genclerbirligi Ankara", "crest": "GA", "color": "#0057b8", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Genclerbirligi%20Ankara.png"},
+{"id": "w-goztepe", "name": "Göztepe", "crest": "GÖZT", "color": "#b71c1c", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/G%C3%B6ztepe.png"},
+{"id": "w-kasimpasa", "name": "Kasimpasa", "crest": "KASI", "color": "#37474f", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Kasimpasa.png"},
+{"id": "w-kocaelispor", "name": "Kocaelispor", "crest": "KOCA", "color": "#283593", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Kocaelispor.png"},
+{"id": "w-konyaspor", "name": "Konyaspor", "crest": "KONY", "color": "#0277bd", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Konyaspor.png"},
+{"id": "w-samsunspor", "name": "Samsunspor", "crest": "SAMS", "color": "#ef6c00", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Samsunspor.png"},
+{"id": "w-trabzonspor", "name": "Trabzonspor", "crest": "TRAB", "color": "#f2b705", "country": "Turquie", "league": "Süper Lig", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Trabzonspor.png"},
+{"id": "w-bukovyna-chernivtsi", "name": "Bukovyna Chernivtsi", "crest": "BC", "color": "#6a1b9a", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/Bukovyna%20Chernivtsi.png"},
+{"id": "w-chornomorets-odesa", "name": "Chornomorets Odesa", "crest": "CO", "color": "#ad1457", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/Chornomorets%20Odesa.png"},
+{"id": "w-dynamo-kyiv", "name": "Dynamo Kyiv", "crest": "DK", "color": "#1f8a4c", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/Dynamo%20Kyiv.png"},
+{"id": "w-epicentr-kamyanets-podilskyi", "name": "Epicentr Kamyanets-Podilskyi", "crest": "EKP", "color": "#2e7d32", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/Epicentr%20Kamyanets-Podilskyi.png"},
+{"id": "w-fc-kharkiv", "name": "FC Kharkiv", "crest": "KHAR", "color": "#0057b8", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/FC%20Kharkiv.png"},
+{"id": "w-fc-kudrivka", "name": "FC Kudrivka", "crest": "KUDR", "color": "#283593", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/FC%20Kudrivka.png"},
+{"id": "w-karpaty-lviv", "name": "Karpaty Lviv", "crest": "KL", "color": "#283593", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/Karpaty%20Lviv.png"},
+{"id": "w-kolos-kovalivka", "name": "Kolos Kovalivka", "crest": "KK", "color": "#1f8a4c", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/Kolos%20Kovalivka.png"},
+{"id": "w-kryvbas-kryvyi-rig", "name": "Kryvbas Kryvyi Rig", "crest": "KKR", "color": "#e65100", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/Kryvbas%20Kryvyi%20Rig.png"},
+{"id": "w-lnz-cherkasy", "name": "LNZ Cherkasy", "crest": "LC", "color": "#00838f", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/LNZ%20Cherkasy.png"},
+{"id": "w-livyi-bereg-kyiv", "name": "Livyi Bereg Kyiv", "crest": "LBK", "color": "#0057b8", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/Livyi%20Bereg%20Kyiv.png"},
+{"id": "w-nk-veres-rivne", "name": "NK Veres Rivne", "crest": "VR", "color": "#6a1b9a", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/NK%20Veres%20Rivne.png"},
+{"id": "w-obolon-kyiv", "name": "Obolon Kyiv", "crest": "OK", "color": "#e65100", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/Obolon%20Kyiv.png"},
+{"id": "w-polissya-zhytomyr", "name": "Polissya Zhytomyr", "crest": "PZ", "color": "#2e7d32", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/Polissya%20Zhytomyr.png"},
+{"id": "w-shakhtar-donetsk", "name": "Shakhtar Donetsk", "crest": "SD", "color": "#00838f", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/Shakhtar%20Donetsk.png"},
+{"id": "w-zorya-lugansk", "name": "Zorya Lugansk", "crest": "ZL", "color": "#ef6c00", "country": "Ukraine", "league": "Premier Liga", "logo": "https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/Ukraine%20-%20Premier%20Liga/Zorya%20Lugansk.png"}
+);
 clubs.forEach(c=>c.unlock=0);
 const logoBase='https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/';
 const clubLogos={"real": "Spain%20-%20LaLiga/Real%20Madrid.png", "barca": "Spain%20-%20LaLiga/FC%20Barcelona.png", "arsenal": "England%20-%20Premier%20League/Arsenal%20FC.png", "bayern": "Germany%20-%20Bundesliga/Bayern%20Munich.png", "psg": "France%20-%20Ligue%201/Paris%20Saint-Germain.png", "om": "France%20-%20Ligue%201/Olympique%20Marseille.png", "lyon": "France%20-%20Ligue%201/Olympique%20Lyon.png", "lille": "France%20-%20Ligue%201/LOSC%20Lille.png", "monaco": "France%20-%20Ligue%201/AS%20Monaco.png", "lens": "France%20-%20Ligue%201/RC%20Lens.png", "lorient": "France%20-%20Ligue%201/FC%20Lorient.png", "paris-fc": "France%20-%20Ligue%201/Paris%20FC.png", "troyes": "France%20-%20Ligue%201/ESTAC%20Troyes.png", "man-city": "England%20-%20Premier%20League/Manchester%20City.png", "man-utd": "England%20-%20Premier%20League/Manchester%20United.png", "liverpool": "England%20-%20Premier%20League/Liverpool%20FC.png", "chelsea": "England%20-%20Premier%20League/Chelsea%20FC.png", "tottenham": "England%20-%20Premier%20League/Tottenham%20Hotspur.png", "newcastle": "England%20-%20Premier%20League/Newcastle%20United.png", "aston-villa": "England%20-%20Premier%20League/Aston%20Villa.png", "inter": "Italy%20-%20Serie%20A/Inter%20Milan.png", "milan": "Italy%20-%20Serie%20A/AC%20Milan.png", "juve": "Italy%20-%20Serie%20A/Juventus%20FC.png", "napoli": "Italy%20-%20Serie%20A/SSC%20Napoli.png", "roma": "Italy%20-%20Serie%20A/AS%20Roma.png", "dortmund": "Germany%20-%20Bundesliga/Borussia%20Dortmund.png", "leverkusen": "Germany%20-%20Bundesliga/Bayer%2004%20Leverkusen.png", "leipzig": "Germany%20-%20Bundesliga/RB%20Leipzig.png", "ajax": "Netherlands%20-%20Eredivisie/Ajax%20Amsterdam.png", "psv": "Netherlands%20-%20Eredivisie/PSV%20Eindhoven.png", "benfica": "Portugal%20-%20Liga%20Portugal/SL%20Benfica.png", "porto": "Portugal%20-%20Liga%20Portugal/FC%20Porto.png", "sporting": "Portugal%20-%20Liga%20Portugal/Sporting%20CP.png", "celtic": "Scotland%20-%20Scottish%20Premiership/Celtic%20FC.png", "galatasaray": "T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Galatasaray.png"};
@@ -474,7 +885,7 @@ function updateWallet(){
 function addCoins(amount){
  coins+=amount;saveProgress();
 }
-function showOnly(id){['login','menu','clubs','countries','matchSetup','play','matchPlay','playersShop','trophies','fut','collection','team'].forEach(x=>$(x).classList.toggle('hidden',x!==id));updateWallet();}
+function showOnly(id){['login','menu','clubs','countries','matchSetup','play','matchPlay','playersShop','admin','adminLogin','mpSetup','mpPlay','trophies','fut','collection','team'].forEach(x=>$(x).classList.toggle('hidden',x!==id));updateWallet();}
 let shopLimit=48;
 function playerPrice(p){
  let v=200*Math.pow(2,(p.ovr-70)/4);
@@ -501,9 +912,218 @@ function buyPlayer(id){
  if(!p||ownedCards.includes(id))return;
  const price=playerPrice(p);
  if(coins<price){alert('Pas assez de pièces ! Il te faut '+price.toLocaleString('fr-FR')+' pièces.');return;}
- coins-=price;ownedCards.push(id);saveProgress();renderShop();
+ coins-=price;ownedCards.push(id);saveProgress();renderShop();playWalkout(p,'🛒 TRANSFERT RÉUSSI ! '+esc(p.name)+' rejoint ta collection pour '+price.toLocaleString('fr-FR')+' 🪙',true);
 }
 function selectPlayer(id){if(ownedCards.includes(id)){selectedPlayer=id;saveProgress();renderShop();}}
+/* ===== ADMIN ===== */
+const ADMIN_CODE='weazz213';
+function openAdmin(){showOnly('adminLogin');$('adminCode').value='';$('adminLoginMsg').textContent='';setTimeout(()=>$('adminCode').focus(),50);}
+function checkAdminCode(){
+ if($('adminCode').value.trim().toLowerCase()!==ADMIN_CODE.toLowerCase()){$('adminLoginMsg').textContent='❌ Code incorrect.';return;}
+ showOnly('admin');
+ const list=getProfiles();
+ $('adminTarget').innerHTML=list.map(n=>`<option value="${esc(n)}"${n===currentUser?' selected':''}>${esc(n)}${n===currentUser?' (moi)':''}</option>`).join('');
+ $('adminSearch').value='';$('adminMsg').textContent='';renderAdminPlayers();
+}
+function adminTargetName(){const t=$('adminPseudo').value.replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,16);return t||$('adminTarget').value;}
+function adminSave(name,mut){
+ if(name===currentUser)return mut(null);
+ let d=parseJSON(store.get('fcProfile:'+name,'null'),null);
+ if(!d){d={coins:100};const l=getProfiles();if(!l.includes(name)){l.push(name);store.set('fcProfiles',JSON.stringify(l));}}
+ const r=mut(d);store.set('fcProfile:'+name,JSON.stringify(d));return r;
+}
+function adminAddCoins(name,n){adminSave(name,d=>{if(!d){coins+=n;saveProgress();}else d.coins=(Number(d.coins)||0)+n;});}
+function adminAddCard(name,id){
+ return adminSave(name,d=>{
+  if(!d){if(ownedCards.includes(id))return false;ownedCards.push(id);saveProgress();return true;}
+  d.ownedCards=Array.isArray(d.ownedCards)?d.ownedCards:[];
+  if(d.ownedCards.includes(id))return false;d.ownedCards.push(id);return true;
+ });
+}
+function adminGiveCoins(){const n=Math.floor(Number($('adminCoins').value));if(!(n>0)){alert('Entre un nombre de pièces valide.');return;}adminQuick(n);$('adminCoins').value='';}
+function adminQuick(n){const t=adminTargetName();if(!t)return;adminAddCoins(t,n);$('adminMsg').textContent='✅ '+n.toLocaleString('fr-FR')+' 🪙 offertes à '+t+'.';}
+function renderAdminPlayers(){
+ const q=normTxt($('adminSearch').value.trim());
+ const list=futPlayers.filter(p=>normTxt(p.name+' '+p.club+' '+p.pos+' '+natName(p.nat)).includes(q)).sort((a,b)=>b.ovr-a.ovr).slice(0,24);
+ $('adminPlayers').innerHTML=list.map(p=>`<div class="shop-item">${cardHTML(p)}<div class="shop-buy"><button onclick="adminGivePlayer('${p.id}')">🎁 Offrir</button></div></div>`).join('')||'<p>Aucun joueur trouvé.</p>';
+ hydratePhotos($('adminPlayers'));
+}
+function adminGivePlayer(id){
+ const t=adminTargetName(),p=futById[id];if(!t||!p)return;
+ const ok=adminAddCard(t,id);
+ $('adminMsg').textContent=ok?'🎁 '+p.name+' offert à '+t+'.':'ℹ️ '+t+' a déjà '+p.name+'.';
+ if(ok&&t===currentUser)playWalkout(p,'🎁 Cadeau ! '+esc(p.name)+' rejoint ta collection.',true);
+}
+function adminGiveAll(){
+ const t=adminTargetName();if(!t)return;
+ if(!confirm('Offrir TOUS les joueurs à '+t+' ?'))return;
+ let n=0;futPlayers.forEach(p=>{if(adminAddCard(t,p.id))n++;});
+ $('adminMsg').textContent='🎁 '+n+' joueur(s) offert(s) à '+t+'.';
+}
+/* ===== MULTIJOUEUR 11v11 ===== */
+const MP_STEP=5,MP_PREFIX='fcw213-';
+let mp=null,mpPeer=null,mpConn=null;
+const mpOpp=s=>s==='h'?'g':'h';
+function mpClubOpts(){return clubs.map(c=>`<option value="${c.id}">${esc(c.crest)} ${esc(c.name)} — ${esc(c.league)}</option>`).join('');}
+function openMp(){
+ mpClose();showOnly('mpSetup');
+ $('mpClub').innerHTML=mpClubOpts();$('mpClub2').innerHTML=mpClubOpts();
+ $('mpClub').value=(team.club&&clubs.some(c=>c.id===team.club))?team.club:'real';$('mpClub2').value='barca';
+ $('mpStatus').textContent='';
+}
+function mpScorers(clubId,useTeam){
+ if(useTeam){const n=team.slots.map(id=>id?futById[id]:null).filter(p=>p&&['ATT','MID'].includes(p.group)).map(p=>p.name);if(n.length>=2)return n;}
+ const c=clubs.find(x=>x.id===clubId);
+ return c?clubSquad(c).filter(p=>['ATT','MID'].includes(p.group)).map(p=>p.name):[];
+}
+function mpMyInfo(){const club=$('mpClub').value;return{club,name:currentUser||'Joueur',bonus:teamBonus(),scorers:mpScorers(club,true).slice(0,12)};}
+function mpClean(info){
+ const ok=clubs.some(c=>c.id===info.club);
+ return{club:ok?info.club:'real',name:String(info.name||'Joueur').slice(0,16),bonus:Math.min(.12,Math.max(0,Number(info.bonus)||0)),scorers:Array.isArray(info.scorers)?info.scorers.slice(0,12).map(x=>String(x).slice(0,30)):[]};
+}
+function mpInit(mode,me,h,g){
+ mp={mode,me,pl:{h,g},minute:0,score:{h:0,g:0},poss:'h',pressure:0,turn:0,finished:false,acts:{h:null,g:null},stage:0,cover:false,event:'🔔 Coup d’envoi !',rewarded:false,left:false};
+}
+function mpClubName(s){const c=clubs.find(x=>x.id===mp.pl[s].club);return c?c.name:'?';}
+function mpStart(){showOnly('mpPlay');mpRender();}
+function mpSay(t){$('mpStatus').textContent=t;}
+function mpLoadPeer(cb){
+ if(window.Peer)return cb();
+ mpSay('⏳ Connexion au service multijoueur…');
+ const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+ sc.onload=()=>cb();sc.onerror=()=>mpSay('❌ Impossible de charger le service multijoueur. Vérifie ta connexion.');
+ document.head.appendChild(sc);
+}
+function mpCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c;}
+function mpHost(){
+ mpClose();const code=mpCode();
+ mpLoadPeer(()=>{
+  mpPeer=new Peer(MP_PREFIX+code);
+  mpPeer.on('open',()=>mpSay('✅ Partie créée ! Code : '+code+' — donne-le à ton ami et attends qu’il rejoigne…'));
+  mpPeer.on('connection',c=>{
+   if(mpConn){c.on('open',()=>c.close());return;}
+   mpConn=c;mpWire(c,'h');
+  });
+  mpPeer.on('error',e=>{if(e&&e.type==='unavailable-id'){mpHost();return;}mpSay('❌ Erreur réseau ('+((e&&e.type)||'inconnue')+').');});
+ });
+}
+function mpJoin(){
+ const code=$('mpCode').value.trim().toUpperCase();
+ if(code.length<5){mpSay('Entre le code à 5 caractères.');return;}
+ mpClose();
+ mpLoadPeer(()=>{
+  mpPeer=new Peer();
+  mpPeer.on('open',()=>{
+   mpSay('⏳ Connexion à la partie '+code+'…');
+   const c=mpPeer.connect(MP_PREFIX+code,{reliable:true});mpConn=c;mpWire(c,'g');
+  });
+  mpPeer.on('error',e=>mpSay(e&&e.type==='peer-unavailable'?'❌ Partie introuvable. Vérifie le code.':'❌ Erreur réseau ('+((e&&e.type)||'inconnue')+').'));
+ });
+}
+function mpWire(c,role){
+ c.on('open',()=>{if(role==='g')c.send({t:'hello',info:mpMyInfo()});});
+ c.on('data',d=>mpOnData(d,role));
+ c.on('close',()=>{if(c!==mpConn)return;if(mp&&!mp.finished&&!mp.left){mp.left=true;mpRender();}else if(!mp)mpSay('Connexion fermée.');});
+}
+function mpOnData(d,role){
+ if(!d||typeof d!=='object')return;
+ if(role==='h'){
+  if(d.t==='hello'&&!mp){
+   const h=mpClean(mpMyInfo()),g=mpClean(d.info||{});
+   mpInit('host','h',h,g);mpConn.send({t:'start',h,g});mpStart();
+  }else if(d.t==='act'&&mp&&!mp.finished&&d.turn===mp.turn&&!mp.acts.g){
+   const okAct=mp.poss==='g'?['pass','shoot']:['press','block','hold'];
+   if(okAct.includes(d.act)){mp.acts.g=d.act;mpTryResolve();}
+  }
+ }else{
+  if(d.t==='start'){mpInit('guest','g',mpClean(d.h),mpClean(d.g));mpStart();}
+  else if(d.t==='state'&&mp&&d.s){
+   const s2=d.s;mp.minute=+s2.minute||0;mp.score={h:+s2.score.h||0,g:+s2.score.g||0};mp.poss=s2.poss==='g'?'g':'h';mp.pressure=+s2.pressure||0;mp.turn=+s2.turn||0;mp.finished=!!s2.finished;mp.event=String(s2.event||'').slice(0,200);mp.acts={h:null,g:null};
+   mpRender();if(mp.finished)mpReward();
+  }
+ }
+}
+function mpLocal(){
+ mpClose();const h=mpClean(mpMyInfo());const club=$('mpClub2').value;
+ const g=mpClean({club,name:'Joueur 2',bonus:0,scorers:mpScorers(club,false)});
+ h.name=currentUser||'Joueur 1';
+ mpInit('local','h',h,g);mpStart();
+}
+function mpTryResolve(){if(mp&&mp.acts.h&&mp.acts.g&&!mp.finished)mpResolve();}
+function mpScorer(s){const l=mp.pl[s].scorers;return l&&l.length?l[Math.floor(Math.random()*l.length)]:null;}
+function mpResolve(){
+ const a=mp.poss,d=mpOpp(a),aa=mp.acts[a],dd=mp.acts[d],ba=mp.pl[a].bonus||0,bd=mp.pl[d].bonus||0,na=mpClubName(a),nd=mpClubName(d);
+ let ev='';mp.minute=Math.min(90,mp.minute+MP_STEP);
+ if(aa==='pass'){
+  const steal=dd==='press'?Math.max(.12,.40-ba+bd):.04;
+  if(Math.random()<steal){ev='🔄 '+nd+' presse haut et récupère le ballon !';mp.poss=d;mp.pressure=0;}
+  else{mp.pressure=Math.min(3,mp.pressure+1);ev='🤝 '+na+' fait circuler le ballon (pression '+mp.pressure+'/3).';}
+ }else{
+  let p=.16+mp.pressure*.13+ba-bd;if(dd==='block')p-=.10;if(dd==='press')p+=.06;p=Math.min(.85,Math.max(.03,p));
+  if(Math.random()<p){mp.score[a]++;const sc=mpScorer(a);ev='⚽ BUUUUT pour '+na+' !'+(sc?' '+sc+' ne tremble pas.':'');}
+  else ev=dd==='block'?'🧤 '+nd+' bloque la frappe !':(Math.random()<.5?'🧤 Arrêt du gardien de '+nd+' !':'😬 Le tir de '+na+' passe à côté.');
+  mp.poss=d;mp.pressure=0;
+ }
+ mp.turn++;mp.acts={h:null,g:null};mp.stage=0;mp.cover=false;
+ if(mp.minute>=90){mp.finished=true;ev+=' 🏁 Fin du match !';}
+ mp.event=ev;
+ if(mp.mode==='host'&&mpConn&&mpConn.open)mpConn.send({t:'state',s:{minute:mp.minute,score:mp.score,poss:mp.poss,pressure:mp.pressure,turn:mp.turn,finished:mp.finished,event:mp.event}});
+ mpRender();if(mp.finished)mpReward();
+}
+function mpReward(){
+ if(!mp||mp.rewarded||mp.mode==='local')return;mp.rewarded=true;
+ const me=mp.me,op=mpOpp(me);let gain=mp.score[me]*50,txt='';
+ if(mp.score[me]>mp.score[op]){gain+=500;matchWins++;txt=' 🏆 Victoire ! +500 🪙';}else if(mp.score[me]===mp.score[op])txt=' 🤝 Match nul.';else txt=' Défaite…';
+ completed++;if(gain)addCoins(gain);else saveProgress();
+ mp.event+=txt+(mp.score[me]?' (+'+(mp.score[me]*50)+' 🪙 pour tes buts)':'');mpRender();
+}
+function mpPick(act){
+ if(!mp||mp.finished||mp.left)return;
+ if(mp.mode==='local'){
+  const side=mp.stage===0?mp.poss:mpOpp(mp.poss);mp.acts[side]=act;
+  if(mp.stage===0){mp.stage=1;mp.cover=true;mpRender();}else mpResolve();
+  return;
+ }
+ if(mp.acts[mp.me])return;
+ mp.acts[mp.me]=act;
+ if(mp.mode==='host')mpTryResolve();
+ else if(mpConn&&mpConn.open)mpConn.send({t:'act',turn:mp.turn,act});
+ mpRender();
+}
+function mpUncover(){if(mp){mp.cover=false;mpRender();}}
+function mpRender(){
+ if(!mp)return;
+ const hc=clubs.find(c=>c.id===mp.pl.h.club),gc=clubs.find(c=>c.id===mp.pl.g.club);
+ $('mpTitle').textContent='🌐 '+mpClubName('h')+' contre '+mpClubName('g');
+ $('mpScore').innerHTML='<div>'+(hc?clubLogo(hc,'mini'):'')+esc(mpClubName('h'))+'<small class="small" style="display:block">👤 '+esc(mp.pl.h.name)+'</small><strong>'+mp.score.h+'</strong></div><div>'+(gc?clubLogo(gc,'mini'):'')+esc(mpClubName('g'))+'<small class="small" style="display:block">👤 '+esc(mp.pl.g.name)+'</small><strong>'+mp.score.g+'</strong></div>';
+ $('mpClock').textContent='⏱️ '+mp.minute+'e minute · ⚽ Possession : '+mpClubName(mp.poss)+(mp.pressure?' · 🔥 Pression '+mp.pressure+'/3':'');
+ $('mpMessage').textContent=mp.event;
+ let role='',btns='',wait='';
+ if(mp.left&&!mp.finished){role='⚠️ Ton adversaire s’est déconnecté.';}
+ else if(mp.finished){role='🏁 Match terminé : '+mp.score.h+' - '+mp.score.g;}
+ else{
+  const side=mp.mode==='local'?(mp.stage===0?mp.poss:mpOpp(mp.poss)):mp.me;
+  const att=side===mp.poss;
+  const who=mp.mode==='local'?'👤 '+mp.pl[side].name+' ('+mpClubName(side)+') · ':'';
+  if(mp.mode==='local'&&mp.cover){
+   role='🔒 Choix enregistré ! Passe l’appareil à '+mp.pl[side].name+' (il défend).';
+   btns='<button onclick="mpUncover()">✅ Je suis '+esc(mp.pl[side].name)+', continuer</button>';
+  }else if(mp.mode!=='local'&&mp.acts[mp.me]){
+   role=who+(att?'⚔️ Tu attaques':'🛡️ Tu défends');wait='⏳ En attente de l’autre joueur…';
+  }else{
+   role=who+(att?'⚔️ Tu attaques : choisis ton action':'🛡️ Tu défends : choisis ta tactique');
+   btns=att?'<button onclick="mpPick(\'pass\')">🤝 Faire une passe</button><button onclick="mpPick(\'shoot\')">🥅 Tenter un tir</button>':'<button onclick="mpPick(\'press\')">🔥 Presser</button><button onclick="mpPick(\'block\')">🧱 Bloquer le tir</button><button onclick="mpPick(\'hold\')">🛡️ Rester en place</button>';
+   if(mp.mode==='local'&&mp.stage===0)wait='🙈 L’autre joueur ne doit pas regarder l’écran !';
+  }
+ }
+ $('mpRole').textContent=role;$('mpActions').innerHTML=btns;$('mpWait').textContent=wait;
+}
+function mpClose(){
+ try{if(mpConn)mpConn.close();}catch(e){}
+ try{if(mpPeer)mpPeer.destroy();}catch(e){}
+ mpConn=null;mpPeer=null;mp=null;
+}
+function mpQuit(){mpClose();openMp();}
 function showTrophies(){
  showOnly('trophies');
  $('uclStatus').textContent=uclWon?'🏆 Ligue des champions remportée !':'🔒 Gagne un match 11v11 pour remporter la coupe.';
@@ -515,7 +1135,7 @@ function renderActivePlayer(){
  if(!p&&fp){$('activePlayer').innerHTML='<i class="slot-photo" style="width:58px;height:58px" data-pid="'+fp.id+'"></i><strong>'+esc(fp.name)+' · '+fp.ovr+'</strong>';hydratePhotos($('activePlayer'),true);return;}
  $('activePlayer').innerHTML=p?`<img src="${p.photo}" alt="${p.name}" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 240 240\'%3E%3Crect width=\'240\' height=\'240\' fill=\'%231b3150\'/%3E%3Ccircle cx=\'120\' cy=\'86\' r=\'42\' fill=\'%23d7e4f2\'/%3E%3Cpath d=\'M35 240c5-62 38-92 85-92s80 30 85 92\' fill=\'%23d7e4f2\'/%3E%3C/svg%3E'"><strong>${p.name} · N° ${p.number}</strong>`:'<span style="font-size:42px">🧍</span><strong>Joueur de base</strong>';
 }
-function showMenu(){gameToken++;busy=false;finished=true;showOnly('menu');saveProgress();}
+function showMenu(){gameToken++;busy=false;finished=true;mpClose();showOnly('menu');saveProgress();}
 let clubCountryFilter=null;
 function showClubs(){clubCountryFilter=null;showOnly('clubs');$('clubSearch').value='';renderClubs();}
 function showCountryClubs(code){
@@ -997,7 +1617,121 @@ Boca Juniors|Agustín Marchesín,GK,AR,76;Marcos Rojo,CB,AR,74;Nicolás Figal,CB
 River Plate|Franco Armani,GK,AR,77;Paulo Díaz,CB,CL,77;Lucas Martínez Quarta,CB,AR,76;Marcos Acuña,LB,AR,77;Gonzalo Montiel,RB,AR,76;Enzo Pérez,CM,AR,75;Nacho Fernández,CAM,AR,77;Giuliano Galoppo,CM,AR,74;Facundo Colidio,ST,AR,75;Sebastián Driussi,CAM,AR,77;Maximiliano Meza,CM,AR,73
 LA Galaxy|Joseph Paintsil,RW,GH,75;Gabriel Pec,LW,BR,76;Riqui Puig,CM,ES,75;Marco Reus,CAM,DE,75;Maya Yoshida,CB,JP,72;Mark Delgado,CM,US,72
 Club América|Henry Martín,ST,MX,76;Álvaro Fidalgo,CM,ES,75;Brian Rodríguez,LW,UY,74;Alejandro Zendejas,RW,MX,74;Israel Reyes,CB,MX,74;Luis Malagón,GK,MX,75;Jonathan dos Santos,CM,MX,73;Cristian Borja,LB,CO,72;Kevin Álvarez,RB,MX,72;Sebastián Cáceres,CB,UY,73;Diego Valdés,CAM,CL,75
-RC Lens|Brice Samba,GK,CG,78;Jhoanner Chávez,CB,EC,75;Malang Sarr,CB,FR,74;Matthieu Udol,LB,FR,74;Przemysław Frankowski,RB,PL,75;Adrien Thomasson,CM,FR,75;Florian Sotoca,RW,FR,75;Wesley Saïd,ST,FR,74`;
+RC Lens|Brice Samba,GK,CG,78;Jhoanner Chávez,CB,EC,75;Malang Sarr,CB,FR,74;Matthieu Udol,LB,FR,74;Przemysław Frankowski,RB,PL,75;Adrien Thomasson,CM,FR,75;Florian Sotoca,RW,FR,75;Wesley Saïd,ST,FR,74
+OGC Nice|Jonathan Clauss,RB,FR,77;Evann Guessand,ST,CI,77;Jérémie Boga,LW,CI,75;Youcef Atal,RB,DZ,77;Moussa Bana Ndiaye,CAM,SN,72;Sofiane Diop,CAM,FR,77;Mohamed-Ali Cho,RW,FR,75;Melvin Bard,LB,FR,75;Dante,CB,BR,72;Marcin Bulka,GK,PL,76;Tom Louchet,ST,FR,72;Morgan Sanson,CM,FR,75
+Stade Rennais|Arnaud Kalimuendo,ST,FR,77;Ludovic Blas,CAM,FR,76;Désiré Doué,RW,FR,85;Jérémy Jacquet,CB,FR,76;Brice Samba,GK,CG,77;Lorenz Assignon,RB,FR,74;Mikayil Faye,CB,SN,74;Esteban Lepaul,ST,FR,73;Albert Gudmundsson,CAM,IS,76;Benjamin Bourigeaud,CM,FR,76
+RC Strasbourg|Emanuel Emegha,ST,NL,77;Joaquín Panichelli,ST,AR,75;Diego Moreira,RW,PT,75;Andrey Santos,CM,BR,77;Mike Penders,GK,BE,74;Guela Doué,RB,CI,74;Valentín Barco,LB,AR,75;Samuel Amo-Ameyaw,RW,ENG,72
+FC Nantes|Matthis Abline,ST,FR,75;Mostafa Mohamed,ST,EG,75;Fabien Centonze,RB,FR,74;Douglas Augusto,CAM,BR,74;Alban Lafont,GK,FR,76;Nicolas Cozza,LB,FR,73
+Stade Brestois|Mahdi Camara,CM,FR,75;Romain Del Castillo,RW,FR,74;Pierre Lees-Melou,CM,FR,75;Brendan Chardonnet,CB,FR,73;Marco Bizot,GK,NL,76;Kenny Lala,RB,FR,73
+Toulouse FC|Frank Magri,ST,CM,73;Yann Gboho,RW,CI,72;Vincent Sierro,CM,CH,74;Zaïd Romero,CB,ES,72;Guillaume Restes,GK,FR,75;Rasmus Nicolaisen,CB,DK,74
+Stade de Reims|Keito Nakamura,LW,JP,73;Mohamed Daramy,RW,DK,74;Amir Richardson,CM,MA,73;Yehvann Diouf,GK,SN,72
+AJ Auxerre|Lassine Sinayoko,ST,ML,72;Gauthier Hein,CAM,FR,72;Donovan Leon,GK,FR,73
+Angers SCO|Pierrick Capelle,RW,FR,72;Sofiane Boufal,LW,MA,73;Himad Abdelli,CAM,DZ,75
+Montpellier HSC|Téji Savanier,CAM,FR,74;Akor Adams,ST,NG,74;Arnaud Nordin,RW,FR,72
+Girondins de Bordeaux|Alberth Elis,RW,HN,72;Junior Mwanga,CM,FR,70
+AS Saint-Étienne|Zuriko Davitashvili,RW,GE,72;Lucas Stassin,ST,BE,72;Mathieu Cafaro,LW,FR,70;Etienne Green,GK,ENG,71
+FC Metz|Georges Mikautadze,ST,GE,76;Jean-Philippe Gbamin,CDM,CI,72
+Leeds United|Dominic Calvert-Lewin,ST,ENG,77;Brenden Aaronson,CAM,US,73;Daniel James,RW,WAL,74;Ethan Ampadu,CDM,WAL,76;Joe Rodon,CB,WAL,75;Anton Stach,CM,DE,76;Lucas Perri,GK,BR,75;Noah Okafor,LW,CH,76
+Sunderland|Granit Xhaka,CM,CH,80;Brian Brobbey,ST,NL,77;Enzo Le Fée,CM,FR,77;Habib Diarra,CM,SN,76;Robin Roefs,GK,NL,75;Wilson Isidor,ST,FR,72;Chemsdine Talbi,LW,MA,74
+Burnley|Lyle Foster,ST,ZA,73;Josh Cullen,CM,IE,74;Martin Dúbravka,GK,SK,74;Jaidon Anthony,LW,ENG,74
+Girona|Viktor Tsygankov,RW,UA,77;Arnau Martínez,RB,ES,76;Donny van de Beek,CM,NL,74;Paulo Gazzaniga,GK,AR,74;Bryan Gil,LW,ES,75;Vladyslav Vanat,ST,UA,74
+Osasuna|Ante Budimir,ST,HR,77;Aimar Oroz,CM,ES,77;Jesús Areso,RB,ES,74;Sergio Herrera,GK,ES,75
+Celta de Vigo|Iago Aspas,ST,ES,80;Borja Iglesias,ST,ES,77;Williot Swedberg,RW,SE,74;Marcos Alonso,LB,ES,76;Ilaix Moriba,CM,GN,76;Carl Starfelt,CB,SE,75;Pablo Durán,ST,ES,74
+Mallorca|Vedat Muriqi,ST,XK,77;Samu Costa,CDM,PT,75;Dominik Greif,GK,SK,74;Pablo Maffeo,RB,ES,74
+Getafe|Borja Mayoral,ST,ES,76;Mason Greenwood,RW,ENG,80;Djené,CB,TG,75;David Soria,GK,ES,76
+Rayo Vallecano|Isi Palazón,RW,ES,76;Álvaro García,LW,ES,76;Unai López,CM,ES,74;Florian Lejeune,CB,FR,74
+Deportivo Alavés|Carlos Vicente,RW,ES,74;Antonio Blanco,CDM,ES,73;Jordi Mboula,LW,ES,72
+Espanyol|Javi Puado,ST,ES,75;Pere Milla,LW,ES,73;Joan García,GK,ES,78
+Levante|Roger Brugué,LW,ES,73;José Luis Morales,RW,ES,74
+Elche|Rafa Mir,ST,ES,74;Aleix Febas,CAM,ES,72
+VfL Wolfsburg|Mohamed Amoura,ST,DZ,79;Jonas Wind,ST,DK,77;Patrick Wimmer,RW,AT,76;Maximilian Arnold,CM,DE,77;Kamil Grabara,GK,DK,77;Vaclav Cerny,RW,CZ,76
+Borussia Mönchengladbach|Tim Kleindienst,ST,DE,77;Rocco Reitz,CM,DE,76;Franck Honorat,RW,FR,76;Kevin Stöger,CAM,AT,76;Moritz Nicolas,GK,DE,76;Nico Elvedi,CB,CH,76
+Mainz 05|Nadiem Amiri,CAM,DE,77;Jonathan Burkardt,ST,DE,78;Lee Jae-sung,CAM,KR,76;Danny da Costa,RB,DE,74
+SC Freiburg|Vincenzo Grifo,LW,IT,79;Ritsu Doan,RW,JP,78;Matthias Ginter,CB,DE,77;Nicolas Höfler,CDM,DE,75;Noah Atubolu,GK,DE,77;Lucas Höler,ST,DE,75
+TSG Hoffenheim|Andrej Kramarić,ST,HR,79;Oliver Baumann,GK,DE,79;Wout Weghorst,ST,NL,75;Florian Grillitsch,CDM,AT,76;Alexander Prass,CM,AT,75;Fisnik Asllani,ST,XK,73
+Werder Bremen|Marco Grüll,RW,AT,75;Justin Njinmah,ST,DE,74;Romano Schmid,CAM,AT,76;Jens Stage,CM,DK,75;Mitchell Weiser,RB,DE,74;Karim Coulibaly,CB,BF,73
+Union Berlin|Rani Khedira,CDM,DE,76;Robin Gosens,LB,DE,76;Andras Schäfer,CM,HU,75;Danilho Doekhi,CB,NL,75;Frederik Rønnow,GK,DK,76
+FC Augsburg|Phillip Tietz,ST,DE,73;Arne Maier,CM,DE,73;Finn Dahmen,GK,DE,74
+FC St. Pauli|Danel Sinani,CAM,LU,72;Hauke Wahl,CB,DE,73;Nikola Vasilj,GK,BA,75
+Torino|Duván Zapata,ST,CO,75;Che Adams,ST,SCO,76;Nikola Vlašić,CAM,HR,77;Ché Adams,ST,SCO,76;Adrien Tameze,CDM,FR,74;Vanja Milinković-Savić,GK,RS,78;Saúl Coco,CB,GQ,75
+Genoa|Lorenzo Colombo,ST,IT,74;Morten Frendrup,CM,DK,76;Mattia Bani,CB,IT,74;Nils Zatterström,GK,SE,72;Vitinha,ST,PT,76;Alex Valle,LB,ES,74
+Udinese|Lorenzo Lucca,ST,IT,76;Florian Thauvin,RW,FR,77;Jesper Karlström,CM,SE,75;Kristensen,CB,DK,75;Maduka Okoye,GK,NG,75;Nicolò Zaniolo,CAM,IT,76;Keinan Davis,ST,ENG,73
+Cagliari|Sebastiano Esposito,ST,IT,74;Michel Adopo,CM,FR,73;Gianluca Gaetano,CAM,IT,74;Elia Caprile,GK,IT,76
+Parma|Mateo Pellegrino,ST,AR,75;Hernani,CM,BR,74;Enrico Delprato,RB,IT,73;Zion Suzuki,GK,JP,75;Adrián Bernabé,CM,ES,75
+Hellas Verona|Giovane,LW,BR,73;Daniel Mosquera,ST,CO,72;Suat Serdar,CM,DE,74
+Sassuolo|Domenico Berardi,RW,IT,80;Andrea Pinamonti,ST,IT,77;Armand Laurienté,LW,FR,76;Kristian Thorstvedt,CM,NO,76;Nemanja Matić,CDM,RS,74
+Lecce|Nikola Krstović,ST,ME,76;Lameck Banda,RW,ZM,72;Wladimiro Falcone,GK,IT,75
+SC Braga|Ricardo Horta,LW,PT,78;Bruma,RW,PT,74;Gabri Martínez,LW,ES,75;Sikou Niakaté,CB,ML,74;Roger Fernandes,CAM,PT,75
+Vitória SC|Samu,ST,ES,74;Jota Silva,RW,PT,73
+Rangers|James Tavernier,RB,ENG,77;Nico Raskin,CM,BE,75;Cyriel Dessers,ST,NG,74;Jack Butland,GK,ENG,75;Hamza Igamane,ST,MA,74
+Hearts|Lawrence Shankland,ST,SCO,74;Craig Gordon,GK,SCO,73
+Club Brugge|Hans Vanaken,CAM,BE,77;Carlos Forbs,RW,PT,76;Raphael Onyedika,CDM,NG,76;Joel Ordóñez,CB,EC,76;Nordin Jackers,GK,BE,73;Chemsdine Talbi,LW,MA,75
+RSC Anderlecht|Mario Stroeykens,CAM,BE,74;Kasper Dolberg,ST,DK,75;Colin Coosemans,GK,BE,72
+Union Saint-Gilloise|Kevin Mac Allister,RB,AR,74;Promise David,ST,CA,75;Ross Sykes,CB,ENG,73
+Red Bull Salzburg|Karim Konaté,ST,CI,74;Oscar Gloukh,CAM,IL,75;Kamil Piatkowski,CB,PL,73
+Dinamo Zagreb|Ismaël Bennacer,CM,DZ,79;Bruno Petković,ST,HR,74;Sandro Kulenović,ST,HR,74
+Shakhtar Donetsk|Georgiy Sudakov,CAM,UA,78;Kevin Kelsy,ST,BR,73;Anton Glushchenko,CB,UA,73
+Olympiacos|Ayoub El Kaabi,ST,MA,77;Mehdi Taremi,ST,IR,78;Gelson Martins,RW,PT,76;Daniel Podence,LW,PT,76;Konstantinos Tzolakis,GK,GR,74
+PAOK|Andrija Živković,RW,RS,75;Taison,LW,BR,74;Giannis Konstantelias,CAM,GR,75
+Slavia Prague|Tomáš Chorý,ST,CZ,73;Lukáš Provod,CM,CZ,74;Ivan Ševčík,CM,CZ,73
+Copenhague|Viktor Claesson,CAM,SE,74;Jordan Larsson,ST,SE,73;Elias Achouri,LW,TN,74
+Al-Ittihad|Houssem Aouar,CAM,DZ,78;Karim Benzema,ST,FR,81;N'Golo Kanté,CDM,FR,80;Hamdallah,ST,MA,74;Mario Mitaj,LB,AL,72
+Al-Qadsiah|Mateo Retegui,ST,IT,81;Nahitan Nández,CM,UY,75;Julian Weigl,CDM,DE,74;Pierre-Emerick Aubameyang,ST,GA,76
+Al-Ahli|Roger Ibañez,CB,BR,77;Franck Kessié,CM,CI,78;Édouard Mendy,GK,SN,80;Riyad Mahrez,RW,DZ,82
+Al-Shabab|Yannick Carrasco,LW,BE,76;Neves,CM,PT,75
+Al-Ettifaq|Jordan Henderson,CM,ENG,74;Moussa Dembélé,ST,FR,73
+Al-Fateh|Ahmed Hegazi,CB,EG,73
+Al-Duhail|Edmilson Junior,ST,BE,72
+Al Ahly|Mohamed Salah,RW,EG,89;Mohamed Abdelmonem,CB,EG,73;Percy Tau,LW,ZA,74;Wessam Abou Ali,ST,EG,74;Mohamed El Shenawy,GK,EG,76
+Zamalek|Mahmoud Trezeguet,LW,EG,74;Zizo,RW,EG,73
+Wydad Casablanca|Yahya Jabrane,CM,MA,72;Ayman El Hassouni,RW,MA,71
+Raja Casablanca|Mohsine Moutouali,CAM,MA,72
+Mamelodi Sundowns|Lucas Ribeiro,CAM,BR,73;Peter Shalulile,ST,NA,73;Ronwen Williams,GK,ZA,77
+Esperance de Tunis|Yan Sasse,LW,BR,72
+CR Belouizdad|Aymen Mahious,ST,DZ,70;Zakaria Draoui,CB,DZ,69;Mohamed Amine Madani,GK,DZ,69
+MC Alger|Zakaria Naidji,ST,DZ,71;Ayoub Abdellaoui,CB,DZ,70
+USM Alger|Abdelmoumene Djabou,LW,DZ,69;Oussama Benbot,GK,DZ,70
+JS Kabylie|Mohamed Amine Kerkeb,RW,DZ,68;Hocine Benayada,CM,DZ,68
+Paradou AC|Abdelhak Debbari,LW,DZ,68
+Algérie|Rayan Aït-Nouri,LB,DZ,80;Ramiz Zerrouki,CDM,DZ,76;Said Benrahma,LW,DZ,77;Baghdad Bounedjah,ST,DZ,74;Mohamed Fares,LB,DZ,72;Nabil Bentaleb,CM,DZ,73;Anis Hadj Moussa,RW,DZ,77;Hicham Boudaoui,CDM,DZ,74;Ibrahim Maza,CAM,DZ,78;Luca Zidane,GK,DZ,74;Amine Gouiri,ST,DZ,80;Mohamed Amoura,ST,DZ,79
+Lyon|Endrick,ST,BR,76
+Fluminense|Germán Cano,ST,AR,77;Thiago Silva,CB,BR,76;John Kennedy,ST,BR,75;Everaldo,ST,BR,72
+Botafogo|Igor Jesus,ST,BR,76;Savarino,RW,VE,76;Alex Telles,LB,BR,74;Allan,CM,BR,74;John,GK,BR,74
+Corinthians|Memphis Depay,ST,NL,79;Yuri Alberto,ST,BR,76;Rodrigo Garro,CAM,AR,75;Hugo Souza,GK,BR,75
+São Paulo|Lucas Moura,RW,BR,75;Luciano,ST,BR,74;Rafael,GK,BR,74
+Atlético Mineiro|Hulk,ST,BR,76;Gustavo Scarpa,CAM,BR,76;Everson,GK,BR,75
+Cruzeiro|Kaio Jorge,ST,BR,75;Matheus Pereira,CAM,BR,76;Cássio,GK,BR,74
+Internacional|Alan Patrick,CAM,BR,75;Enner Valencia,ST,EC,75
+Grêmio|Braithwaite,ST,DK,73;Cristaldo,CAM,AR,73
+Santos|Neymar,LW,BR,79;Rollheiser,CAM,AR,72
+Racing Club|Maximiliano Salas,ST,AR,75;Adrián Martínez,ST,AR,73;Gabriel Arias,GK,CL,74
+Independiente|Santiago Montiel,RW,AR,70
+San Lorenzo|Gonzalo Abrego,ST,AR,68
+Estudiantes|Edwin Cetré,LW,CO,72;Guido Carrillo,ST,AR,71
+Atlético Nacional|Alfredo Morelos,ST,CO,73
+Peñarol|Maximiliano Silvera,ST,UY,71
+Nacional|Luis Suárez,ST,UY,75
+Monterrey|Sergio Canales,CAM,ES,76;Jesús Gallardo,LB,MX,73
+Tigres|André-Pierre Gignac,ST,FR,76;Juan Brunetta,CAM,AR,74;Guido Pizarro,CDM,AR,72
+Cruz Azul|Ángel Sepúlveda,ST,MX,72;Carlos Rotondi,RW,AR,74
+Guadalajara|Roberto Alvarado,RW,MX,76;Pavel Pérez,CB,MX,70
+LAFC|Son Heung-min,LW,KR,84;Hugo Lloris,GK,FR,74;Denis Bouanga,LW,GA,80;Olivier Giroud,ST,FR,75;Mark Delgado,CM,US,72;Ryan Hollingshead,RB,US,70
+Seattle Sounders|Jordan Morris,RW,US,72;Albert Rusnák,CAM,SK,74
+Columbus Crew|Diego Rossi,RW,UY,75;Cucho Hernández,ST,CO,76;Wilfried Nancy,CM,FR,70
+FC Cincinnati|Evander,CAM,BR,78;Luca Orellano,RW,AR,73
+New York City FC|Alonso Martínez,ST,CR,73
+Philadelphia Union|Mikael Uhre,ST,DK,72;Jakob Glesnes,CB,NO,72
+Toronto FC|Federico Bernardeschi,RW,IT,74
+Vancouver Whitecaps|Thomas Müller,CAM,DE,76;Ryan Gauld,CAM,SCO,72
+Yokohama F. Marinos|Anderson Lopes,ST,BR,72
+Vissel Kobe|Yuya Osako,ST,JP,72;Takuma Asano,ST,JP,70
+Kawasaki Frontale|Kaoru Mitoma,LW,JP,80
+Al-Sadd|Akram Afif,LW,QA,74;Almoez Ali,ST,QA,72
+Pohang Steelers|Kim Seung-gyu,GK,KR,70
+Jeonbuk|Lee Seung-woo,RW,KR,70
+Sydney FC|Joel King,LB,AU,66
+Melbourne City|Jamie Maclaren,ST,AU,70
+Légende|Gabriel Batistuta,ST,AR,92;Hernán Crespo,ST,AR,88;Juan Román Riquelme,CAM,AR,90;Javier Zanetti,RB,AR,88;Diego Forlán,ST,UY,87;Fernando Torres,ST,ES,90;David Villa,ST,ES,90;Xabi Alonso,CM,ES,89;Sergio Ramos,CB,ES,91;Gerard Piqué,CB,ES,89;Sergio Busquets,CDM,ES,89;Víctor Valdés,GK,ES,86;Petr Čech,GK,CZ,90;Edwin van der Sar,GK,NL,90;Oliver Kahn,GK,DE,91;Peter Schmeichel,GK,DK,91;Dino Zoff,GK,IT,90;Jens Lehmann,GK,DE,85;Rio Ferdinand,CB,ENG,89;John Terry,CB,ENG,89;Nemanja Vidić,CB,RS,89;Jaap Stam,CB,NL,89;Lilian Thuram,RB,FR,89;Marcel Desailly,CB,FR,89;Laurent Blanc,CB,FR,88;Bixente Lizarazu,LB,FR,88;Emmanuel Petit,CDM,FR,87;Youri Djorkaeff,CAM,FR,86;Robert Pirès,LW,FR,87;David Trezeguet,ST,FR,88;Nicolas Anelka,ST,FR,86;Samir Nasri,CAM,FR,84;Jay-Jay Okocha,CAM,NG,87;Nwankwo Kanu,ST,NG,85;Yaya Touré,CM,CI,90;Michael Essien,CM,GH,88;Roger Milla,ST,CM,86;George Weah,ST,LR,90;Abedi Pelé,CAM,GH,86;Rabah Madjer,ST,DZ,86;Lakhdar Belloumi,CAM,DZ,85;Hossam Hassan,ST,EG,83;Mido,ST,EG,80;Hidetoshi Nakata,CAM,JP,84;Park Ji-sung,RW,KR,85;Cha Bum-kun,ST,KR,86;Hristo Stoichkov,ST,BG,92;Dimitar Berbatov,ST,BG,88;Gheorghe Hagi,CAM,RO,91;Luís Figo,RW,PT,92;Rui Costa,CAM,PT,89;Deco,CM,PT,88;Pauleta,ST,PT,86;Nuno Gomes,ST,PT,84;Pavel Nedvěd,CM,CZ,90;Andriy Shevchenko,ST,UA,91;Davor Šuker,ST,HR,88;Luka Modrić,CM,HR,88;Ivan Rakitić,CM,HR,86;Dejan Stanković,CM,RS,86;Hakan Şükür,ST,TR,85;Henrik Larsson,ST,SE,89;Jari Litmanen,CAM,FI,86;Michael Laudrup,CAM,DK,91;Brian Laudrup,LW,DK,88;Michael Owen,ST,ENG,88;Alan Shearer,ST,ENG,90;Gary Lineker,ST,ENG,89;Paul Scholes,CM,ENG,89;Ryan Giggs,LW,WAL,89;Gareth Bale,RW,WAL,89;Roy Keane,CDM,IRL,89;Paul Gascoigne,CAM,ENG,88;Kenny Dalglish,ST,SCO,91;Denis Law,ST,SCO,90;Ronaldo Nazário,ST,BR,95;Cláudio Taffarel,GK,BR,86;Dida,GK,BR,85;Lúcio,CB,BR,87;Juninho Pernambucano,CAM,BR,87;Gilberto Silva,CDM,BR,85;Dani Alves,RB,BR,91;Marcelo,LB,BR,90;Thiago Silva,CB,BR,89;Zico,CAM,BR,93;Sócrates,CM,BR,91;Garrincha,RW,BR,93;Jairzinho,RW,BR,90;Rivelino,LW,BR,90;Careca,ST,BR,88;Mario Kempes,ST,AR,90;Daniel Passarella,CB,AR,88;Gabriel Heinze,LB,AR,84;Carlos Tevez,ST,AR,88;Sergio Agüero,ST,AR,90;Ángel Di María,RW,AR,89;Javier Mascherano,CDM,AR,88;Edinson Cavani,ST,UY,89;Luis Suárez,ST,UY,89;Diego Godín,CB,UY,87;Radamel Falcao,ST,CO,86;Carlos Valderrama,CAM,CO,88;James Rodríguez,CAM,CO,86;Iván Zamorano,ST,CL,86;Alexis Sánchez,ST,CL,85;Arturo Vidal,CM,CL,85;Claudio Pizarro,ST,PE,83;Landon Donovan,RW,US,82;Clint Dempsey,ST,US,81;Tim Howard,GK,US,84;Cuauhtémoc Blanco,CAM,MX,84;Rafael Márquez,CB,MX,85;Hugo Sánchez,ST,MX,90;Javier Hernández,ST,MX,85;Tim Cahill,CAM,AU,80;Harry Kewell,LW,AU,84;Mark Viduka,ST,AU,83`;
 const STAT_PROFILE={ST:[0,3,-10,-1,-45,-2],LW:[3,-1,-4,4,-45,-10],RW:[3,-1,-4,4,-45,-10],CAM:[-3,-3,3,3,-35,-10],CM:[-6,-8,2,-1,-14,-4],CDM:[-10,-22,-4,-8,2,2],CB:[-12,-35,-18,-18,2,3],LB:[0,-25,-8,-6,-3,-6],RB:[0,-25,-8,-6,-3,-6],GK:[0,-1,-6,2,-40,0]};
 function nameHash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function genStats(name,pos,ovr){
@@ -1221,7 +1955,7 @@ function resetTeam(){team.slots=Array(11).fill(null);saveProgress();$('teamPicke
 const POS_FR={ST:'Avant-centre',LW:'Ailier gauche',RW:'Ailier droit',CAM:'Milieu offensif',CM:'Milieu central',CDM:'Milieu défensif',CB:'Défenseur central',LB:'Latéral gauche',RB:'Latéral droit',GK:'Gardien de but'};
 function natName(n){if(n==='ENG')return 'Angleterre';if(n==='SCO')return 'Écosse';if(n==='WAL')return 'Pays de Galles';if(n==='NIR')return 'Irlande du Nord';try{return regionNames.of(n)||n;}catch(e){return n;}}
 let walkoutDone=false,walkoutTimer=0;
-function playWalkout(p,note){
+function playWalkout(p,note,buy){
  closeWalkout();
  const el=document.createElement('div');el.id='walkout';el.className='walkout wo-'+p.tier;
  el.onclick=()=>{if(!walkoutDone)finishWalkout();else closeWalkout();};
@@ -1233,8 +1967,22 @@ function playWalkout(p,note){
 <div class="wo-step wo-card" style="--d:3.4s">${cardHTML(p)}</div>
 <p class="wo-note wo-step" style="--d:4.2s">${note}</p></div>
 <p class="wo-skip">Touche pour passer · puis pour continuer</p>`;
- document.body.appendChild(el);hydratePhotos(el,true);
+ document.body.appendChild(el);hydratePhotos(el,true);if(buy)launchConfetti(el,p);
  walkoutDone=false;walkoutTimer=setTimeout(()=>{walkoutDone=true;},4400);
+}
+function launchConfetti(el,p){
+ const cols=p.tier==='special'?['#7ef2ff','#7c4dff','#ff5ca8','#fff']:['#ffd43b','#ffad33','#fff','#32d583','#ff5ca8'];
+ const box=document.createElement('div');box.className='confetti-box';
+ for(let i=0;i<90;i++){
+  const c=document.createElement('i');c.className='confetti';
+  c.style.left=Math.random()*100+'%';c.style.background=cols[i%cols.length];
+  c.style.animationDuration=(2.5+Math.random()*2.5)+'s';c.style.animationDelay=(3.2+Math.random()*1.8)+'s';
+  c.style.setProperty('--dx',(Math.random()*160-80)+'px');
+  c.style.width=(6+Math.random()*7)+'px';c.style.height=(10+Math.random()*10)+'px';
+  box.appendChild(c);
+ }
+ const fl=document.createElement('div');fl.className='buy-flash';
+ el.appendChild(box);el.appendChild(fl);
 }
 function finishWalkout(){clearTimeout(walkoutTimer);walkoutDone=true;const el=$('walkout');if(el)el.classList.add('skip');}
 function closeWalkout(){clearTimeout(walkoutTimer);const el=$('walkout');if(el)el.remove();}
