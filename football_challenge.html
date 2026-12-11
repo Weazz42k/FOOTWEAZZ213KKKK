@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penalty Challenge — Football Club</title>
+<style>
+:root{--ink:#f8fafc;--panel:#111b3b;--panel2:#1d2b58;--gold:#ffd43b;--cyan:#48e0e8;--pink:#ff5ca8;--green:#32d583}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:18px;display:grid;place-items:center;font-family:system-ui,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 10%,#7137c8 0,transparent 28%),radial-gradient(circle at 88% 12%,#087eaa 0,transparent 30%),linear-gradient(145deg,#10102e,#082f45 60%,#06452e)}
+.game{width:min(850px,100%);padding:22px;border:2px solid #ffffff55;border-radius:26px;background:linear-gradient(145deg,#17234cF2,#101b36F5);box-shadow:0 22px 65px #0009;text-align:center}
+h1{font-size:clamp(28px,6vw,44px);margin:0;color:#fff;text-shadow:0 3px 0 #673ab7,0 0 20px #48e0e899}
+h2{margin:8px 0;color:#ffe27a}p{color:#dbeafe;margin:7px 0 15px}
+button,select{font:700 16px system-ui;border:0;border-radius:14px;padding:13px 15px;cursor:pointer}
+button{color:#172044;background:linear-gradient(135deg,#ffe66d,#ffad33);box-shadow:0 5px 0 #b66b16;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.09);transform:translateY(-2px)}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #b66b16}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;max-width:680px;margin:24px auto}
+.menu button{min-height:88px;font-size:19px;color:white;text-shadow:0 1px 2px #0008;border:1px solid #ffffff55;box-shadow:0 5px 0 #0005}
+.menu .pen{background:linear-gradient(135deg,#ff9b42,#ed477a)}
+.menu .match{background:linear-gradient(135deg,#18b7c8,#315eea)}
+.menu .club{background:linear-gradient(135deg,#9b59e8,#e64fa4)}
+.menu .multi{background:linear-gradient(135deg,#19a974,#087d70)}
+.hidden{display:none!important}
+.small{font-size:13px;color:#b8d5ef}
+.score{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin:13px}
+.score>div{background:#ffffff12;border:1px solid #ffffff30;border-radius:14px;padding:9px 18px;min-width:110px}
+.score strong{display:block;font-size:28px;color:#ffe27a}
+.pitch{position:relative;height:270px;max-width:600px;margin:15px auto;background:repeating-linear-gradient(90deg,#159957 0 72px,#10834b 72px 144px);border:4px solid white;border-radius:15px;overflow:hidden}
+.pitch:before{content:"";position:absolute;inset:10px 8%;border:2px solid #ffffffaa;border-radius:4px}
+.pitch:after{content:"";position:absolute;left:50%;top:10px;bottom:10px;border-left:2px solid #ffffffaa}
+.goal{position:absolute;z-index:1;top:15px;left:22%;width:56%;height:100px;border:7px solid white;border-bottom:0;background:repeating-linear-gradient(90deg,transparent 0 28px,#ffffff55 29px 31px),repeating-linear-gradient(0deg,transparent 0 22px,#ffffff55 23px 25px)}
+.keeper{position:absolute;z-index:2;top:75px;left:50%;transform:translateX(-50%);font-size:44px;transition:left .25s}
+.ball{position:absolute;z-index:2;bottom:22px;left:50%;transform:translateX(-50%);font-size:38px;transition:all .42s ease}
+.line{position:absolute;bottom:0;left:10%;width:80%;border-top:3px solid white}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:480px;margin:13px auto}
+#message{min-height:32px;font-size:19px;font-weight:750;margin:12px;color:#ffe27a}
+.back{background:linear-gradient(135deg,#e8edff,#a9b9e8);color:#182344;box-shadow:0 4px 0 #6675a5;font-size:14px;padding:10px 14px;margin-top:12px}
+.club-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:20px auto;max-width:700px}
+.club-card{background:#ffffff12;border:1px solid #ffffff35;border-radius:16px;padding:15px}
+.club-card .crest{font-size:38px}.club-logo{width:58px;height:58px;margin:0 auto 8px;display:grid;place-items:center;border:3px solid #ffffffcc;border-radius:16px 16px 22px 22px;background:var(--club-color,#263b70);color:#fff;font-size:17px;font-weight:950;text-shadow:0 2px 3px #000;box-shadow:0 3px 8px #0006}.club-tools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:15px auto}.club-tools input{min-width:220px;max-width:420px;width:100%;padding:13px;border:0;border-radius:12px;font:inherit}.country-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;max-width:760px;margin:18px auto}.country-item{background:#ffffff14;border:1px solid #ffffff35;border-radius:12px;padding:10px;text-align:left}.country-item span{margin-right:8px}.score-table{width:100%;max-width:650px;margin:16px auto;border-collapse:collapse;background:#ffffff10;border-radius:12px;overflow:hidden}.score-table th,.score-table td{padding:10px;border-bottom:1px solid #ffffff2b}.score-table th{color:#ffe27a}.score-table td:last-child{text-align:center;font-weight:900;color:#ffe27a}.club-card h3{margin:5px 0}.club-card p{font-size:12px;margin:5px 0}
+.club-card button{width:100%;padding:9px;font-size:14px}
+.club-card.locked{opacity:.6;filter:grayscale(.7)}
+.pickers{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px}
+select{background:#fff;color:#152044;min-width:180px}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px}
+.match-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px;margin:14px auto}
+.match-pitch{height:390px;background:repeating-linear-gradient(90deg,#168d50 0 70px,#117c45 70px 140px);border:4px solid white;position:relative;max-width:620px;margin:15px auto;border-radius:12px;overflow:hidden}
+.match-pitch:before{content:'';position:absolute;inset:8px 5%;border:2px solid #ffffffaa}
+.match-pitch:after{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:2px solid #ffffffaa}
+.center-circle{position:absolute;width:90px;height:90px;border:2px solid #ffffffaa;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.player-dot{position:absolute;z-index:2;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;color:white;border:2px solid white;box-shadow:0 2px 5px #0009;transform:translate(-50%,-50%)}
+.player-dot.home{background:#e53e55}.player-dot.away{background:#2563eb}
+.player-dot.active{outline:3px solid #ffe66d;outline-offset:2px}
+.match-ball{position:absolute;z-index:4;font-size:25px;left:50%;top:50%;transform:translate(-50%,-50%);transition:left .35s,top .35s}
+.team-legend{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:13px;margin:5px}
+.wallet{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;margin:8px auto;background:linear-gradient(135deg,#fff1a8,#f5a623);color:#4b2b00;border-radius:999px;font-weight:900;box-shadow:0 4px 0 #9c6410}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;max-width:760px;margin:18px auto}
+.player-card,.trophy-card{background:linear-gradient(145deg,#ffffff1b,#ffffff09);border:1px solid #ffffff44;border-radius:18px;padding:13px;overflow:hidden}
+.player-card img{width:100%;height:190px;object-fit:cover;object-position:top center;border-radius:12px;background:#fff}.player-card img.photo-error{object-fit:contain;background:#26344a;color:#fff;padding:12px}.player-placeholder{width:100%;height:190px;border-radius:12px;background:linear-gradient(145deg,#26344a,#101a2b);display:grid;place-items:center;font-size:72px}
+.player-card h3{margin:8px 0 3px;color:#ffe27a}
+.player-card p{font-size:13px;margin:4px 0 10px}
+.limited{display:inline-block;margin:4px 0 8px;padding:5px 9px;border-radius:999px;background:linear-gradient(135deg,#ffe66d,#ff9f43);color:#542b00;font-size:11px;font-weight:950;letter-spacing:.5px}
+.stock{font-size:12px!important;color:#ffe27a!important;font-weight:800}
+.player-card button{width:100%;font-size:14px;padding:10px}
+.active-player{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px auto;padding:8px 14px;background:#ffffff14;border:1px solid #ffffff30;border-radius:14px;max-width:320px}
+.active-player img{width:58px;height:58px;object-fit:cover;object-position:top;border-radius:50%;border:2px solid #ffe27a}
+.trophy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;max-width:650px;margin:18px auto}
+.trophy-art{font-size:76px;filter:drop-shadow(0 5px 8px #0008)}
+.trophy-card h3{color:#ffe27a}
+.menu .shop{background:linear-gradient(135deg,#f6c445,#e67e22)}
+.menu .cups{background:linear-gradient(135deg,#7556dc,#273cbb)}
+.match-actions button{background:linear-gradient(135deg,#6fe7e0,#55a5ff);box-shadow:0 4px 0 #2866a6}
+@media(max-width:520px){.game{padding:15px}.pitch{height:230px}.controls button,.match-actions button{font-size:14px;padding:12px 5px}.menu{grid-template-columns:1fr}}
+.club-logo.has-img{background:#fff;border-color:#fff;width:78px;height:78px;border-radius:16px;padding:6px}.club-logo.has-img img{max-width:100%;max-height:100%;object-fit:contain}
+
+.menu .fut{background:linear-gradient(135deg,#f6d365,#b8860b)}
+.menu .team{background:linear-gradient(135deg,#2dd4bf,#2563eb)}
+.login-box{max-width:420px;margin:18px auto}.login-box input{width:100%;padding:14px;border:0;border-radius:12px;font:700 18px system-ui;text-align:center;margin:10px 0}
+.profiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.fut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:820px;margin:16px auto}
+.fut-card{position:relative;border-radius:14px 14px 28px 28px;padding:10px 8px 10px;text-align:center;color:#1b1400;border:2px solid #fff8;box-shadow:0 5px 14px #0008;overflow:hidden}
+.fut-card.t-silver{background:linear-gradient(160deg,#f3f5f8,#aab4c3)}
+.fut-card.t-gold{background:linear-gradient(160deg,#fff0a6,#d8a520)}
+.fut-card.t-rare{background:linear-gradient(160deg,#ffe27a,#e0831b 55%,#a64b00);color:#2a1200}
+.fut-card.t-special{background:linear-gradient(160deg,#7ef2ff,#7c4dff 55%,#ff5ca8);color:#10003a;box-shadow:0 0 18px #7ef2ffaa,0 5px 14px #0008}
+.fut-card.locked{filter:grayscale(1) brightness(.55);opacity:.75}
+.fut-card.clickable{cursor:pointer}.fut-card.clickable:hover{transform:translateY(-3px)}
+.fc-top{display:flex;justify-content:space-between;align-items:flex-start}
+.fc-ovr{font-size:30px;font-weight:950;line-height:1;text-align:left}.fc-ovr small{display:block;font-size:12px;font-weight:800;opacity:.8}
+.fc-flag{font-size:26px}
+.fc-art{height:88px;display:flex;align-items:center;justify-content:center;font-size:38px;margin:2px 0}.fc-art img{height:88px;width:100%;object-fit:cover;object-position:top center;border-radius:8px;background:#0002}
+.fc-name{font-weight:900;font-size:14px;line-height:1.1;margin:2px 0;border-bottom:1px solid #0003;padding-bottom:4px}
+.fc-club{font-size:11px;opacity:.8;margin:3px 0 5px}
+.fc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 4px;font-size:11px}
+.fc-stats b{font-size:13px}
+.fc-tag{font-size:10px;font-weight:900;letter-spacing:.5px;opacity:.75}
+.pack-result{min-height:40px;display:flex;justify-content:center;margin:14px auto;max-width:210px}
+.pack-pop{animation:popIn .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes popIn{0%{transform:scale(.2) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.team-pitch{max-width:560px;margin:14px auto;padding:14px 8px;border:4px solid #fff;border-radius:14px;background:repeating-linear-gradient(0deg,#168d50 0 60px,#117c45 60px 120px)}
+.team-row{display:flex;justify-content:space-around;margin:12px 0}
+.slot-photo{display:block;width:34px;height:34px;border-radius:50%;overflow:hidden;margin:2px auto;background:#0002}.slot-photo img{width:100%;height:100%;object-fit:cover;object-position:top}
+.team-slot{width:78px;min-height:98px;border-radius:12px;border:2px dashed #ffffffaa;background:#0004;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:12px;padding:3px}
+.team-slot b{font-size:22px}
+.team-slot.filled{border-style:solid;background:linear-gradient(160deg,#ffe27a,#d8a520);color:#2a1a00}
+.team-slot span{font-weight:900;font-size:11px;line-height:1.1}
+#teamPicker{margin:12px auto;max-width:820px}
+
+.ph-loading{animation:phPulse 1s ease-in-out infinite}
+@keyframes phPulse{50%{opacity:.45}}
+.ph-initials{font-weight:950;opacity:.55;letter-spacing:1px}
+.fc-art .ph-initials{font-size:34px}
+.slot-photo{display:grid!important;place-items:center}.slot-photo .ph-initials{font-size:12px}
+.pack-result .fc-art{height:120px}.pack-result .fc-art img{height:120px}
+.slot-photo{width:42px;height:42px}
+
+.form-picker{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px auto;max-width:640px}
+.form-btn{padding:8px 12px;font-size:15px;min-width:88px;background:linear-gradient(135deg,#e8edff,#a9b9e8);color:#182344;box-shadow:0 4px 0 #6675a5}
+.form-btn small{display:block;font-size:11px;font-weight:800}
+.form-btn.active{background:linear-gradient(135deg,#6fe7e0,#32d583);box-shadow:0 4px 0 #1b8a5a}
+.form-btn.locked{background:linear-gradient(135deg,#ffe66d,#ffad33);box-shadow:0 4px 0 #b66b16}
+.team-slot{width:min(78px,17vw);min-height:112px}
+.team-slot small.ts-line{font-size:11px;font-weight:800}
+.team-slot small.ts-club{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px;opacity:.8}
+.slot-pop{animation:slotPop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes slotPop{0%{transform:scale(.4);opacity:.3}100%{transform:scale(1);opacity:1}}
+.walkout{position:fixed;inset:0;z-index:9999;display:flex;justify-content:center;align-items:center;overflow:auto;background:radial-gradient(circle at 50% 40%,#2b1f04,#000 72%);cursor:pointer;animation:woIn .4s ease-out;--wo:#ffd43b;--wo-a:#ffd43b2e}
+.walkout.wo-special{background:radial-gradient(circle at 50% 40%,#2a0f55,#000 72%);--wo:#7ef2ff;--wo-a:#7ef2ff30}
+@keyframes woIn{from{opacity:0}to{opacity:1}}
+.wo-rays{position:fixed;inset:-50%;background:repeating-conic-gradient(var(--wo-a) 0 8deg,transparent 8deg 20deg);animation:woSpin 20s linear infinite;pointer-events:none}
+@keyframes woSpin{to{transform:rotate(360deg)}}
+.wo-center{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px;max-width:95vw;margin:auto}
+.wo-step{opacity:0;animation:woStep .7s cubic-bezier(.2,1.3,.4,1) forwards;animation-delay:var(--d,0s)}
+@keyframes woStep{from{opacity:0;transform:translateY(26px) scale(.6)}to{opacity:1;transform:none}}
+.wo-flag{font-size:78px;line-height:1.1;filter:drop-shadow(0 0 18px var(--wo))}
+.wo-line{font-size:clamp(20px,5vw,32px);font-weight:950;color:#fff;text-transform:uppercase;letter-spacing:1px;text-shadow:0 0 14px var(--wo),0 3px 0 #0008}
+.wo-club,.wo-pos{color:var(--wo)}
+.wo-card{width:min(180px,55vw);margin-top:6px}.wo-card .fut-card{width:100%;text-align:center}
+.wo-note{color:#fff;font-size:14px;margin:4px 0 0}
+.wo-skip{position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:12px;color:#fff9;margin:0}
+.walkout.skip .wo-step{animation:none;opacity:1;transform:none}
+@media(max-height:650px){.wo-flag{font-size:46px}.wo-card{width:130px}}
+
+.team-header{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:10px auto;max-width:560px;padding:12px;border-radius:16px;background:#ffffff12;border:1px solid #ffffff35}
+.th-info{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
+.th-info strong{font-size:20px;color:#ffe27a}.th-info span{font-size:13px;color:#b8d5ef}
+.th-info .form-btn{margin-top:4px;min-width:0;font-size:13px;padding:7px 12px}
+.th-logo .club-logo{margin:0}
+.ovr-badge{width:78px;height:78px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#fff0a6,#d8a520);color:#2a1a00;border:3px solid #fff;box-shadow:0 4px 12px #0009,0 0 18px #ffd43b88}
+.ovr-badge b{font-size:30px;line-height:1}.ovr-badge small{font-size:9px;font-weight:950;letter-spacing:.6px}
+.club-logo.mini,.club-logo.has-img.mini{width:44px;height:44px;font-size:13px;padding:4px;margin:0 auto 4px;border-radius:12px}
+.match-preview{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:14px auto}
+.mp-side{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:130px;max-width:200px}
+.mp-side .club-logo{margin:0}
+.mp-vs{font-weight:950;font-size:24px;color:#ffe27a}
+
+.player-dot.real{width:36px;height:36px;font-size:0;border-width:2px}
+.player-dot.real.active{outline-width:3px}
+.dot-photo{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#0003}
+.dot-photo img{width:100%;height:100%;object-fit:cover;object-position:top}
+.dot-photo .ph-initials{font-size:11px;color:#fff;opacity:.9}
+.player-dot em{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;font-style:normal;font-size:9px;font-weight:800;line-height:1;white-space:nowrap;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+.match-pitch{height:430px}
+@media(max-width:520px){.player-dot.real{width:30px;height:30px}.player-dot em{font-size:8px}}
+.shop-fut{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));max-width:900px}.shop-item{display:flex;flex-direction:column;gap:6px}.shop-buy{display:flex;flex-direction:column;gap:5px}.shop-buy button{width:100%;padding:9px;font-size:13px}
+</style>
+</head>
+<body>
+<main class="game">
+<h1>⚽ FOOTBALL CHALLENGE</h1>
+<p>Penalty, matchs 11 contre 11 et collection de clubs !</p>
+
+<section id="login" class="hidden">
+<h2>👤 TON PROFIL</h2>
+<p>Entre ton pseudo pour retrouver ta sauvegarde (pièces, cartes, équipe…).</p>
+<div class="login-box">
+<input id="pseudoInput" type="text" maxlength="16" placeholder="Ton pseudo" autocomplete="off" onkeydown="if(event.key==='Enter')submitPseudo()">
+<button onclick="submitPseudo()">▶ Jouer</button>
+<p class="small" id="loginHint"></p>
+<div id="profileList" class="profiles"></div>
+</div>
+</section>
+
+<section id="menu" class="hidden">
+<h2>🏆 MENU PRINCIPAL</h2>
+<div class="wallet">🪙 <span id="coinCount">0</span> pièces</div>
+<p>Choisis ton mode de jeu :</p>
+<div class="menu">
+<button class="pen" onclick="startGame('solo')">🥅 Séance de penalty</button>
+<button class="multi" onclick="startGame('multi')">👥 Penalty à 2 joueurs</button>
+<button class="match" onclick="openMatchSetup()">🏟️ Match 11v11</button>
+<button class="club" onclick="showClubs()">🏆 Clubs du monde</button>
+<button class="multi" onclick="showCountries()">🌍 Pays</button>
+<button class="shop" onclick="showShop()">🛒 Acheter des joueurs</button>
+<button class="cups" onclick="showTrophies()">🏆 Compétitions & coupes</button>
+<button class="fut" onclick="showFut()">⭐ FUT — Packs de joueurs</button>
+<button class="team" onclick="showTeam()">🛡️ Crée ton équipe</button>
+</div>
+<p id="progress" class="small"></p>
+<p class="small">👤 Profil : <strong id="userName"></strong></p>
+<button class="back" onclick="showLogin()">🔄 Changer de profil</button>
+<p class="small">Gagne des matchs et joue des séances pour débloquer de nouveaux clubs !</p>
+</section>
+
+
+<section id="playersShop" class="hidden">
+<h2>🛒 MARCHÉ DES JOUEURS</h2>
+<div class="wallet">🪙 <span id="shopCoins">0</span> pièces</div>
+<p>Tous les joueurs du jeu sont en vente avec leur photo ! Le prix dépend de la note : plus il est fort, plus il coûte cher. Un joueur acheté rejoint ta collection FUT.</p>
+<div class="club-tools"><input id="shopSearch" type="search" placeholder="🔎 Joueur, club, pays, poste…" oninput="shopLimit=48;renderShop()"></div>
+<div class="pickers">
+<select id="shopGroup" onchange="shopLimit=48;renderShop()"><option value="">Tous les postes</option><option value="ATT">Attaquants</option><option value="MID">Milieux</option><option value="DEF">Défenseurs</option><option value="GK">Gardiens</option></select>
+<select id="shopSort" onchange="shopLimit=48;renderShop()"><option value="ovr">Plus forts d'abord</option><option value="cheap">Moins chers d'abord</option><option value="name">Nom (A-Z)</option></select>
+<label><input type="checkbox" id="shopAfford" onchange="shopLimit=48;renderShop()"> Que ce que je peux payer</label>
+</div>
+<p class="small" id="shopInfo"></p>
+<div id="playerShopList" class="fut-grid shop-fut"></div>
+<div class="actions"><button id="shopMore" onclick="shopLimit+=48;renderShop()">⬇ Voir plus de joueurs</button></div>
+<button class="back" onclick="showMenu()">↩ Retour au menu</button>
+</section>
+
+<section id="trophies" class="hidden">
+<h2>🏆 COMPÉTITIONS & COUPES</h2>
+<p>Remporte des matchs pour inscrire ton nom au palmarès.</p>
+<div class="trophy-card"><div class="trophy-art">🌍</div><h3>Coupe du monde — scores</h3><p>Exemples de scores du tournoi 2022.</p><div id="worldCupScores"></div></div>
+<div class="trophy-grid">
+ <div class="trophy-card">
+  <div class="trophy-art">🏆</div>
+  <h3>Ligue des champions</h3>
+  <p>La grande coupe européenne des clubs.</p>
+  <strong id="uclStatus">Pas encore remportée</strong>
+ </div>
+ <div class="trophy-card">
+  <div class="trophy-art">🥇</div>
+  <h3>Palmarès des matchs</h3>
+  <p>Victoires en match 11v11 : <strong id="winCount">0</strong></p>
+ </div>
+</div>
+<button class="back" onclick="showMenu()">↩ Retour au menu</button>
+</section>
+
+
+<section id="fut" class="hidden">
+<h2>⭐ FUT — PACKS DE JOUEURS</h2>
+<div class="wallet">🪙 <span id="futCoins">0</span> pièces</div>
+<p>Un pack coûte <strong>10 pièces</strong> et contient <strong>1 carte</strong> de joueur au hasard. Doublon = +5 pièces remboursées.</p>
+<button onclick="openPack()">📦 Ouvrir un pack — 10 🪙</button>
+<div id="packResult" class="pack-result"></div>
+<div class="actions">
+<button onclick="showCollection()">🃏 Collection (<span id="cardCount">0</span>/<span id="cardTotal">0</span>)</button>
+<button onclick="showTeam()">🛡️ Crée ton équipe</button>
+</div>
+<p class="small">Gagne des pièces en marquant des buts et en gagnant des matchs 11v11.</p>
+<button class="back" onclick="showMenu()">↩ Retour au menu</button>
+</section>
+
+<section id="collection" class="hidden">
+<h2>🃏 COLLECTION DE CARTES</h2>
+<p>Toutes les cartes avec leurs compétences. Les cartes grisées ne sont pas encore débloquées.</p>
+<div class="club-tools"><input id="cardSearch" type="search" placeholder="🔎 Joueur, club, poste (ST, GK…), pays…" oninput="renderCollection()"></div>
+<div class="actions"><label><input type="checkbox" id="onlyOwned" onchange="renderCollection()"> Seulement mes cartes</label></div>
+<p class="small" id="collectionInfo"></p>
+<div id="collectionGrid" class="fut-grid"></div>
+<button class="back" onclick="showFut()">↩ Retour à FUT</button>
+</section>
+
+<section id="team" class="hidden">
+<h2>🛡️ CRÉE TON ÉQUIPE</h2>
+<div class="wallet">🪙 <span id="teamCoins">0</span> pièces</div>
+<div class="club-tools"><input id="teamName" type="text" maxlength="24" placeholder="Nom de ton équipe" onchange="renameTeam(this.value)"></div>
+<div id="teamHeader" class="team-header"></div>
+<p id="teamInfo"></p>
+<p class="small">Choisis ta composition : la 4-3-3 est offerte, chaque autre composition coûte <strong>150 🪙</strong> (achat unique).</p>
+<div id="formPicker" class="form-picker"></div>
+<div class="team-pitch" id="teamPitch"></div>
+<div id="teamPicker"></div>
+<div class="actions">
+<button onclick="autoTeam()">✨ Compléter automatiquement</button>
+<button onclick="resetTeam()">🗑️ Vider l’équipe</button>
+<button onclick="showFut()">⭐ Ouvrir des packs</button>
+</div>
+<p class="small">Ton équipe utilise uniquement les cartes obtenues dans FUT. Plus elle est forte, plus tu marques en match 11v11 !</p>
+<button class="back" onclick="showMenu()">↩ Retour au menu</button>
+</section>
+
+<section id="clubs" class="hidden">
+<h2>🏆 COLLECTION DE CLUBS</h2>
+<p>Tous les clubs sont accessibles. Recherche par nom, championnat ou pays.</p>
+<div class="club-tools"><input id="clubSearch" type="search" placeholder="🔎 Rechercher un club…" oninput="renderClubs()"></div>
+<div id="clubList" class="club-grid"></div>
+<button class="back" onclick="showMenu()">↩ Retour au menu</button>
+</section>
+
+<section id="countries" class="hidden">
+<h2>🌍 TOUS LES PAYS DU MONDE</h2><p>Choisis un pays pour afficher les clubs disponibles.</p>
+<div class="club-tools"><input id="countrySearch" type="search" placeholder="Rechercher un pays…" oninput="renderCountries()"></div>
+<div id="countryList" class="country-list"></div><button class="back" onclick="showMenu()">↩ Retour au menu</button>
+</section>
+<section id="matchSetup" class="hidden">
+<h2>🏟️ PRÉPARER LE MATCH 11v11</h2>
+<p>Choisis ton équipe et ton adversaire.</p>
+<div class="pickers">
+<label>Ton club<br><select id="homeTeam" onchange="updateMatchPreview()"></select></label>
+<label>Adversaire<br><select id="awayTeam" onchange="updateMatchPreview()"></select></label>
+</div>
+<div id="matchPreview" class="match-preview"></div>
+<button onclick="startMatch()">⚽ Coup d'envoi !</button>
+<br><button class="back" onclick="showMenu()">↩ Retour au menu</button>
+</section>
+
+<section id="play" class="hidden">
+<div class="score" id="score"></div>
+<p id="turn"></p>
+<div class="active-player" id="activePlayer"><span style="font-size:42px">🧍</span><strong>Joueur de base</strong></div>
+<section class="pitch" aria-label="Terrain de football">
+<div class="goal"></div><div class="keeper" id="keeper">🧤</div>
+<div class="ball" id="ball">⚽</div><div class="line"></div>
+</section>
+<div id="message">À toi de tirer !</div>
+<div class="controls">
+<button onclick="shoot('left')">↖ Gauche</button>
+<button onclick="shoot('center')">⬆ Centre</button>
+<button onclick="shoot('right')">↗ Droite</button>
+</div>
+<button class="back" onclick="showMenu()">↩ Retour au menu</button>
+<p class="small" id="rules"></p>
+</section>
+
+<section id="matchPlay" class="hidden">
+<h2 id="matchTitle">⚽ Match 11v11</h2>
+<div class="score" id="matchScore"></div>
+<p id="matchClock">⏱️ 0e minute</p>
+<div class="match-pitch" id="matchPitch" aria-label="Terrain de football"><div class="center-circle"></div><div class="match-ball" id="matchBall">⚽</div></div>
+<div id="matchMessage">Le match commence !</div>
+<div class="match-actions">
+<button onclick="matchAction('pass')">🤝 Faire une passe</button>
+<button onclick="matchAction('shoot')">🥅 Tenter un tir</button>
+<button onclick="matchAction('defend')">🛡️ Défendre</button>
+</div>
+<button class="back" onclick="showMenu()">↩ Retour au menu</button>
+<p class="small">Un match se joue jusqu'à la 90e minute. Tes choix influencent les occasions !</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const PLAYER_PRICE=5000;
+const memStore={};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?(k in memStore?memStore[k]:d):v}catch(e){return k in memStore?memStore[k]:d}},set(k,v){memStore[k]=String(v);try{localStorage.setItem(k,v)}catch(e){}}};
+function parseJSON(v,d){try{const r=JSON.parse(v);return r??d}catch(e){return d}}
+let gameToken=0;
+const clubs=[
+{id:'real',name:'Real Madrid',crest:'RMA',color:'#f5f5f5',country:'Espagne',league:'LaLiga'},
+{id:'barca',name:'FC Barcelona',crest:'FCB',color:'#a50044',country:'Espagne',league:'LaLiga'},
+{id:'arsenal',name:'Arsenal',crest:'AFC',color:'#db0007',country:'Angleterre',league:'Premier League'},
+{id:'bayern',name:'Bayern Munich',crest:'FCB',color:'#dc052d',country:'Allemagne',league:'Bundesliga'},
+{id:'psg',name:'Paris Saint-Germain',crest:'PSG',color:'#004170',country:'France',league:'Ligue 1'},
+{id:'om',name:'Olympique de Marseille',crest:'OM',color:'#2faee0',country:'France',league:'Ligue 1'},
+{id:'lyon',name:'Olympique Lyonnais',crest:'OL',color:'#c41230',country:'France',league:'Ligue 1'},
+{id:'lille',name:'LOSC Lille',crest:'LOSC',color:'#e21b2d',country:'France',league:'Ligue 1'},
+{id:'monaco',name:'AS Monaco',crest:'ASM',color:'#e31b35',country:'Monaco',league:'Ligue 1'},
+{id:'lens',name:'RC Lens',crest:'RCL',color:'#d71920',country:'France',league:'Ligue 1'},
+{id:'saint-etienne',name:'AS Saint-Étienne',crest:'ASSE',color:'#16864a',country:'France',league:'Ligue 2'},
+{id:'lorient',name:'FC Lorient',crest:'FCL',color:'#f36f21',country:'France',league:'Ligue 2'},
+{id:'metz',name:'FC Metz',crest:'FCM',color:'#8d1b3d',country:'France',league:'Ligue 2'},
+{id:'paris-fc',name:'Paris FC',crest:'PFC',color:'#132b55',country:'France',league:'Ligue 2'},
+{id:'troyes',name:'ESTAC Troyes',crest:'ESTAC',color:'#8eb7df',country:'France',league:'Ligue 2'},
+{id:'bastia',name:'SC Bastia',crest:'SCB',color:'#1764a5',country:'France',league:'Ligue 2'},
+{id:'ajaccio',name:'AC Ajaccio',crest:'ACA',color:'#d71920',country:'France',league:'Ligue 2'},
+{id:'bordeaux',name:'Girondins de Bordeaux',crest:'FCGB',color:'#263b70',country:'France',league:'National'},
+{id:'man-city',name:'Manchester City',crest:'MCI',color:'#6cabdd',country:'Angleterre',league:'Premier League'},
+{id:'man-utd',name:'Manchester United',crest:'MU',color:'#da291c',country:'Angleterre',league:'Premier League'},
+{id:'liverpool',name:'Liverpool',crest:'LFC',color:'#c8102e',country:'Angleterre',league:'Premier League'},
+{id:'chelsea',name:'Chelsea',crest:'CFC',color:'#034694',country:'Angleterre',league:'Premier League'},
+{id:'tottenham',name:'Tottenham',crest:'THFC',color:'#132257',country:'Angleterre',league:'Premier League'},
+{id:'newcastle',name:'Newcastle United',crest:'NUFC',color:'#242424',country:'Angleterre',league:'Premier League'},
+{id:'aston-villa',name:'Aston Villa',crest:'AVFC',color:'#670e36',country:'Angleterre',league:'Premier League'},
+{id:'inter',name:'Inter Milan',crest:'INT',color:'#00529f',country:'Italie',league:'Serie A'},
+{id:'milan',name:'AC Milan',crest:'ACM',color:'#fb090b',country:'Italie',league:'Serie A'},
+{id:'juve',name:'Juventus',crest:'JUV',color:'#171717',country:'Italie',league:'Serie A'},
+{id:'napoli',name:'Napoli',crest:'NAP',color:'#159bd7',country:'Italie',league:'Serie A'},
+{id:'roma',name:'AS Roma',crest:'ROMA',color:'#8e1f2f',country:'Italie',league:'Serie A'},
+{id:'dortmund',name:'Borussia Dortmund',crest:'BVB',color:'#f6d900',country:'Allemagne',league:'Bundesliga'},
+{id:'leverkusen',name:'Bayer Leverkusen',crest:'B04',color:'#e32219',country:'Allemagne',league:'Bundesliga'},
+{id:'leipzig',name:'RB Leipzig',crest:'RBL',color:'#d5001c',country:'Allemagne',league:'Bundesliga'},
+{id:'ajax',name:'Ajax',crest:'AFC',color:'#d2122e',country:'Pays-Bas',league:'Eredivisie'},
+{id:'psv',name:'PSV Eindhoven',crest:'PSV',color:'#ed1c24',country:'Pays-Bas',league:'Eredivisie'},
+{id:'benfica',name:'Benfica',crest:'SLB',color:'#e30613',country:'Portugal',league:'Primeira Liga'},
+{id:'porto',name:'FC Porto',crest:'FCP',color:'#003b7a',country:'Portugal',league:'Primeira Liga'},
+{id:'sporting',name:'Sporting CP',crest:'SCP',color:'#008451',country:'Portugal',league:'Primeira Liga'},
+{id:'celtic',name:'Celtic',crest:'CEL',color:'#16864a',country:'Écosse',league:'Premiership'},
+{id:'galatasaray',name:'Galatasaray',crest:'GS',color:'#a32638',country:'Turquie',league:'Süper Lig'},
+{id:'fenerbahce',name:'Fenerbahçe',crest:'FB',color:'#082e6b',country:'Turquie',league:'Süper Lig'},
+{id:'al-hilal',name:'Al-Hilal',crest:'HIL',color:'#1768b2',country:'Arabie saoudite',league:'Saudi Pro League'},
+{id:'al-nassr',name:'Al-Nassr',crest:'NAS',color:'#f6d500',country:'Arabie saoudite',league:'Saudi Pro League'},
+{id:'inter-miami',name:'Inter Miami',crest:'MIA',color:'#f7a8c4',country:'États-Unis',league:'MLS'},
+{id:'la-galaxy',name:'LA Galaxy',crest:'LAG',color:'#00245d',country:'États-Unis',league:'MLS'},
+{id:'flamengo',name:'Flamengo',crest:'FLA',color:'#c8102e',country:'Brésil',league:'Brasileirão'},
+{id:'palmeiras',name:'Palmeiras',crest:'PAL',color:'#006437',country:'Brésil',league:'Brasileirão'},
+{id:'river',name:'River Plate',crest:'CARP',color:'#fff',country:'Argentine',league:'Primera División'},
+{id:'boca',name:'Boca Juniors',crest:'CABJ',color:'#003b7a',country:'Argentine',league:'Primera División'},
+{id:'club-america',name:'Club América',crest:'AME',color:'#ffdf00',country:'Mexique',league:'Liga MX'},
+{id:'al-ahly',name:'Al Ahly',crest:'AHL',color:'#d71920',country:'Égypte',league:'Premier League'},
+{id:'ura',name:'Urawa Red Diamonds',crest:'URD',color:'#d71920',country:'Japon',league:'J1 League'},
+{id:'sydney',name:'Sydney FC',crest:'SYD',color:'#75b9e7',country:'Australie',league:'A-League'}
+];
+clubs.push(
+{id:'dz-cs-constantine',name:"CS Constantine",crest:'CSC',color:'#0a7a3b',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-olympique-akbou',name:"Olympique Akbou",crest:'OA',color:'#d71920',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-js-saoura',name:"JS Saoura",crest:'JSS',color:'#f6c800',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-mc-oran',name:"MC Oran",crest:'MCO',color:'#0a8f3c',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-es-ben-aknoun',name:"ES Ben Aknoun",crest:'ESBA',color:'#1b4fa0',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-js-kabylie',name:"JS Kabylie",crest:'JSK',color:'#f6d900',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-mc-alger',name:"MC Alger",crest:'MCA',color:'#0a8f3c',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-cr-belouizdad',name:"CR Belouizdad",crest:'CRB',color:'#d71920',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-es-setif',name:"ES Sétif",crest:'ESS',color:'#222222',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-aso-chlef',name:"ASO Chlef",crest:'ASO',color:'#0a8f3c',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-usm-alger',name:"USM Alger",crest:'USMA',color:'#c8102e',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-mb-rouissat',name:"MB Rouissat",crest:'MBR',color:'#1b4fa0',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-usm-khenchela',name:"USM Khenchela",crest:'USMK',color:'#d71920',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-cr-temouchent',name:"CR Témouchent",crest:'CRT',color:'#0a8f3c',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-js-el-biar',name:"JS El Biar",crest:'JSEB',color:'#1b4fa0',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-us-biskra',name:"US Biskra",crest:'USB',color:'#0a8f3c',country:'Algérie',league:"Ligue 1 Mobilis"},
+{id:'dz-mc-el-bayadh',name:"MC El-Bayadh",crest:'MCEB',color:'#0a8f3c',country:'Algérie',league:"Championnat d’Algérie"},
+{id:'dz-es-mostaganem',name:"ES Mostaganem",crest:'ESM',color:'#1b4fa0',country:'Algérie',league:"Championnat d’Algérie"},
+{id:'dz-paradou-ac',name:"Paradou AC",crest:'PAC',color:'#d71920',country:'Algérie',league:"Championnat d’Algérie"}
+);
+clubs.forEach(c=>c.unlock=0);
+const logoBase='https://raw.githubusercontent.com/luukhopman/football-logos/master/logos/';
+const clubLogos={"real": "Spain%20-%20LaLiga/Real%20Madrid.png", "barca": "Spain%20-%20LaLiga/FC%20Barcelona.png", "arsenal": "England%20-%20Premier%20League/Arsenal%20FC.png", "bayern": "Germany%20-%20Bundesliga/Bayern%20Munich.png", "psg": "France%20-%20Ligue%201/Paris%20Saint-Germain.png", "om": "France%20-%20Ligue%201/Olympique%20Marseille.png", "lyon": "France%20-%20Ligue%201/Olympique%20Lyon.png", "lille": "France%20-%20Ligue%201/LOSC%20Lille.png", "monaco": "France%20-%20Ligue%201/AS%20Monaco.png", "lens": "France%20-%20Ligue%201/RC%20Lens.png", "lorient": "France%20-%20Ligue%201/FC%20Lorient.png", "paris-fc": "France%20-%20Ligue%201/Paris%20FC.png", "troyes": "France%20-%20Ligue%201/ESTAC%20Troyes.png", "man-city": "England%20-%20Premier%20League/Manchester%20City.png", "man-utd": "England%20-%20Premier%20League/Manchester%20United.png", "liverpool": "England%20-%20Premier%20League/Liverpool%20FC.png", "chelsea": "England%20-%20Premier%20League/Chelsea%20FC.png", "tottenham": "England%20-%20Premier%20League/Tottenham%20Hotspur.png", "newcastle": "England%20-%20Premier%20League/Newcastle%20United.png", "aston-villa": "England%20-%20Premier%20League/Aston%20Villa.png", "inter": "Italy%20-%20Serie%20A/Inter%20Milan.png", "milan": "Italy%20-%20Serie%20A/AC%20Milan.png", "juve": "Italy%20-%20Serie%20A/Juventus%20FC.png", "napoli": "Italy%20-%20Serie%20A/SSC%20Napoli.png", "roma": "Italy%20-%20Serie%20A/AS%20Roma.png", "dortmund": "Germany%20-%20Bundesliga/Borussia%20Dortmund.png", "leverkusen": "Germany%20-%20Bundesliga/Bayer%2004%20Leverkusen.png", "leipzig": "Germany%20-%20Bundesliga/RB%20Leipzig.png", "ajax": "Netherlands%20-%20Eredivisie/Ajax%20Amsterdam.png", "psv": "Netherlands%20-%20Eredivisie/PSV%20Eindhoven.png", "benfica": "Portugal%20-%20Liga%20Portugal/SL%20Benfica.png", "porto": "Portugal%20-%20Liga%20Portugal/FC%20Porto.png", "sporting": "Portugal%20-%20Liga%20Portugal/Sporting%20CP.png", "celtic": "Scotland%20-%20Scottish%20Premiership/Celtic%20FC.png", "galatasaray": "T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Galatasaray.png"};
+clubLogos.fenerbahce='T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Fenerbahce.png';
+const logoBase1='https://assets.football-logos.cc/logos/';
+const clubLogos1={"real": "spain/512x512/real-madrid.c97a476c.png", "barca": "spain/512x512/barcelona.9ee7ed85.png", "arsenal": "england/512x512/arsenal.02d595b0.png", "bayern": "germany/512x512/bayern-munchen.8eda8ecc.png", "psg": "france/512x512/paris-saint-germain.5329be3c.png", "om": "france/512x512/marseille.f89278df.png", "lyon": "france/512x512/lyon.c7612bb5.png", "lille": "france/512x512/lille.71772c6d.png", "monaco": "france/512x512/as-monaco.61229e2f.png", "lens": "france/512x512/rc-lens.5370d47c.png", "saint-etienne": "france/512x512/as-saint-etienne.1e1dee7b.png", "lorient": "france/512x512/lorient.7dde32cc.png", "metz": "france/512x512/fc-metz.f7f271f6.png", "paris-fc": "france/512x512/paris-fc.63e29830.png", "troyes": "france/512x512/troyes.04708692.png", "bastia": "france/512x512/bastia.fe97c559.png", "ajaccio": "france/512x512/ajaccio.f402708f.png", "bordeaux": "france/512x512/bordeaux.075d79ca.png", "man-city": "england/512x512/manchester-city.ef1fe757.png", "man-utd": "england/512x512/manchester-united.92071bee.png", "liverpool": "england/512x512/liverpool.bc7f4063.png", "chelsea": "england/512x512/chelsea.340855a2.png", "tottenham": "england/512x512/tottenham.e9f48315.png", "newcastle": "england/512x512/newcastle.9d4dbaa7.png", "aston-villa": "england/512x512/aston-villa.ac06ff1f.png", "inter": "italy/512x512/inter.ba4c3469.png", "milan": "italy/512x512/milan.73b83ace.png", "juve": "italy/512x512/juventus.4efced70.png", "napoli": "italy/512x512/napoli.cbf9f0a6.png", "roma": "italy/512x512/roma.8dfa8968.png", "dortmund": "germany/512x512/borussia-dortmund.ebd95525.png", "leverkusen": "germany/512x512/bayer-leverkusen.8e88c731.png", "leipzig": "germany/512x512/rb-leipzig.5a21bcbd.png", "ajax": "netherlands/512x512/ajax.36c3dd52.png", "psv": "netherlands/512x512/psv.e4053c30.png", "benfica": "portugal/512x512/benfica.03d905e8.png", "porto": "portugal/512x512/fc-porto.d0c18ed8.png", "sporting": "portugal/512x512/sporting-cp.3a9545a0.png", "celtic": "scotland/512x512/celtic.8e36d3a4.png", "galatasaray": "turkey/512x512/galatasaray.beadfca5.png", "fenerbahce": "turkey/512x512/fenerbahce.ad038cac.png", "al-hilal": "saudi-arabia/512x512/al-hilal.b6fdc2c0.png", "al-nassr": "saudi-arabia/512x512/al-nassr.1de248ec.png", "inter-miami": "usa/512x512/inter-miami-cf.a3f76de3.png", "la-galaxy": "usa/512x512/la-galaxy.9de2c882.png", "flamengo": "brazil/512x512/flamengo.0ec2cd2d.png", "palmeiras": "brazil/512x512/palmeiras.cd04fee3.png", "river": "argentina/512x512/river-plate.01acb6fc.png", "boca": "argentina/512x512/boca-juniors.ea01d4a3.png", "club-america": "mexico/512x512/club-america.5eace7cd.png", "al-ahly": "egypt/512x512/al-ahly.807381aa.png", "ura": "japan/512x512/urawa-reds.255e38d4.png", "sydney": "australia/512x512/sydney-fc.67ec9509.png", "dz-cs-constantine": "algeria/512x512/cs-constantine.067df25f.png", "dz-olympique-akbou": "algeria/512x512/olympique-akbou.f7f9c5d1.png", "dz-js-saoura": "algeria/512x512/js-saoura.2292b57e.png", "dz-mc-oran": "algeria/512x512/mc-oran.f246d61a.png", "dz-es-ben-aknoun": "algeria/512x512/es-ben-aknoun.a9ad444d.png", "dz-js-kabylie": "algeria/512x512/js-kabylie.d06ded10.png", "dz-mc-alger": "algeria/512x512/mc-alger.5179fe7a.png", "dz-cr-belouizdad": "algeria/512x512/cr-belouizdad.0f118857.png", "dz-es-setif": "algeria/512x512/es-setif.42ee1a9f.png", "dz-aso-chlef": "algeria/512x512/aso-chlef.f93f1d1b.png", "dz-usm-alger": "algeria/512x512/usm-alger.8fa7f7e1.png", "dz-mb-rouissat": "algeria/512x512/mb-rouissat.de0c19bd.png", "dz-usm-khenchela": "algeria/512x512/usm-khenchela.acda0611.png", "dz-cr-temouchent": "algeria/512x512/cr-temouchent.9e84e9bb.png", "dz-js-el-biar": "algeria/512x512/js-el-biar.b9faf18d.png", "dz-us-biskra": "algeria/512x512/us-biskra.dc491349.png", "dz-mc-el-bayadh": "algeria/512x512/mc-el-bayadh.48f250ab.png", "dz-es-mostaganem": "algeria/512x512/es-mostaganem.8de2e479.png", "dz-paradou-ac": "algeria/512x512/paradou-ac.2d652149.png"};
+clubs.forEach(c=>{if(clubLogos1[c.id])c.logo=logoBase1+clubLogos1[c.id];if(clubLogos[c.id])c.logo2=logoBase+clubLogos[c.id];if(!c.logo&&c.logo2){c.logo=c.logo2;c.logo2=null;}});
+function logoFail(img,id){const c=clubs.find(x=>x.id===id);if(c&&c.logo2&&!img.dataset.tried){img.dataset.tried='1';img.src=c.logo2;return;}img.parentNode.classList.remove('has-img');img.replaceWith(document.createTextNode(c?c.crest:'⚽'));}
+
+
+const countryCodes='AD AE AF AG AL DZ AS AO AI AQ AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW'.split(' ');
+const regionNames=new Intl.DisplayNames(['fr'],{type:'region'});
+const countries=[...new Set(countryCodes)].map(code=>{let name=code;try{name=regionNames.of(code)}catch(e){}return {code,name}}).filter(x=>x.name&&x.name!==x.code).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+let mode='solo',scores=[0,0],shots=[0,0],player=0,busy=false,finished=false;
+let completed=0,coins=0,ownedPlayers=[],selectedPlayer='base',matchWins=0,uclWon=false,ownedCards=[],currentUser=null;
+let team={name:'Mon équipe',slots:Array(11).fill(null),formation:'433',ownedForms:['433'],club:null};
+const starPlayers=[
+ {id:'yamal',name:'Lamine Yamal',club:'FC Barcelona',number:10,photo:'https://www.fcbarcelona.com/photo-resources/2025/07/09/4205d071-f045-4f56-9420-1aa9ecbd97fc/19-Lamine.png?height=790&width=670'},
+ {id:'mbappe',name:'Kylian Mbappé',club:'Real Madrid',number:10,photo:'https://assets.laliga.com/squad/2025/t186/p220160/2048x2048/p220160_t186_2025_1_002_000.jpg'},
+ {id:'mahrez',name:'Riyad Mahrez',club:'Al-Ahli',number:7,photo:'https://cdn-img.zerozero.pt/img/planteis/new/90/66/8789066_riyad_mahrez_20251014193134.jpg'},
+ {id:'ronaldo',name:'Cristiano Ronaldo',club:'Al-Nassr',number:7,photo:'https://pbs.twimg.com/media/G9Z0gdgaYAMIQ0Z.jpg'},
+ {id:'messi',name:'Lionel Messi',club:'Inter Miami',number:10,photo:'https://cdn-img.staticzz.com/img/planteis/new/69/95/14166995_lionel_messi_20260109224734.jpg'},
+ {id:'valverde',name:'Federico Valverde',club:'Real Madrid',number:8,photo:'https://static.sky.it/images/skysport/it/calcio/serie-a/probabili-formazioni/superscudetto/512/223255.png'},
+ {id:'ardaguler',name:'Arda Güler',club:'Real Madrid',number:15,photo:'https://publish.realmadrid.com/content/dam/portals/realmadrid-com/es-es/sports/football/3kq9cckrnlogidldtdie2fkbl/players/arda-guler/assets/ARDA_EQUIPO_CARITA_550X650_26-27.png'},
+ {id:'olise',name:'Michael Olise',club:'Bayern Munich',number:17,photo:'https://img.fcbayern.com/image/upload/f_auto/q_auto/ar_1%3A1%2Cc_fill%2Cg_custom%2Cw_768/v1785247524/cms/public/images/fcbayern-com/players/spielerportraits/ganzkoerper/michael-olise.png'},
+ {id:'barcola',name:'Bradley Barcola',club:'Paris Saint-Germain',number:29,photo:'https://pbs.twimg.com/media/G4la8GVXEAAKIrF.jpg'},
+ {id:'musiala',name:'Jamal Musiala',club:'Bayern Munich',number:10,photo:'https://img.fcbayern.com/image/upload/f_auto/q_auto/t_cms-6x9-seo/v1627302821/cms/public/images/fcbayern-com/players/spielerportraits/ganzkoerper/jamal_musiala.png'},
+ {id:'kvara',name:'Khvicha Kvaratskhelia',club:'Paris Saint-Germain',number:7,photo:'https://editorial.uefa.com/resources/02a5-20b83f1a7f17-b328a56a8fbc-1000/paris_saint_germain_portraits_-_uefa_champions_league_2025_26.jpeg'}
+];
+let playerStock={};
+
+let matchLineup={home:[],away:[]};
+let match={minute:0,home:0,away:0,homeName:'Real Madrid',awayName:'FC Barcelona',finished:false,pressure:0};
+function unlocked(c){return completed>=c.unlock}
+function saveProgress(){
+ if(currentUser)store.set('fcProfile:'+currentUser,JSON.stringify({completed,coins,ownedPlayers,selectedPlayer,matchWins,uclWon,playerStock,ownedCards,team}));
+ $('progress').textContent='⭐ Progression : '+completed+' partie(s) terminée(s) · '+clubs.filter(unlocked).length+'/'+clubs.length+' clubs · '+ownedCards.length+' carte(s) FUT';
+ updateWallet();
+}
+function updateWallet(){
+ if($('coinCount'))$('coinCount').textContent=coins.toLocaleString('fr-FR');
+ if($('shopCoins'))$('shopCoins').textContent=coins.toLocaleString('fr-FR');
+ if($('futCoins'))$('futCoins').textContent=coins.toLocaleString('fr-FR');
+ if($('teamCoins'))$('teamCoins').textContent=coins.toLocaleString('fr-FR');
+}
+function addCoins(amount){
+ coins+=amount;saveProgress();
+}
+function showOnly(id){['login','menu','clubs','countries','matchSetup','play','matchPlay','playersShop','trophies','fut','collection','team'].forEach(x=>$(x).classList.toggle('hidden',x!==id));updateWallet();}
+let shopLimit=48;
+function playerPrice(p){
+ let v=200*Math.pow(2,(p.ovr-70)/4);
+ if(p.club==='Légende')v*=1.5;
+ return Math.max(50,Math.round(v/10)*10);
+}
+function showShop(){showOnly('playersShop');$('shopSearch').value='';shopLimit=48;renderShop();}
+function renderShop(){
+ const q=normTxt($('shopSearch').value.trim()),g=$('shopGroup').value,sort=$('shopSort').value,aff=$('shopAfford').checked;
+ let list=futPlayers.filter(p=>(!g||p.group===g)&&(!aff||coins>=playerPrice(p)||ownedCards.includes(p.id))&&normTxt(p.name+' '+p.club+' '+p.pos+' '+natName(p.nat)+' '+tierName[p.tier]).includes(q));
+ list.sort(sort==='cheap'?(a,b)=>playerPrice(a)-playerPrice(b)||b.ovr-a.ovr:sort==='name'?(a,b)=>a.name.localeCompare(b.name,'fr'):(a,b)=>b.ovr-a.ovr||a.name.localeCompare(b.name,'fr'));
+ const total=list.length,shown=list.slice(0,shopLimit);
+ $('shopInfo').textContent=total+' joueur(s) en vente · '+shown.length+' affiché(s)';
+ $('shopMore').classList.toggle('hidden',shown.length>=total);
+ $('playerShopList').innerHTML=shown.map(p=>{
+  const owned=ownedCards.includes(p.id),price=playerPrice(p),sel=selectedPlayer===p.id;
+  const btn=owned?`<button ${sel?'disabled':''} onclick="selectPlayer('${p.id}')">${sel?'⭐ Tireur actuel':'🥅 Tirer avec lui'}</button>`:`<button ${coins<price?'disabled':''} onclick="buyPlayer('${p.id}')">🪙 Acheter — ${price.toLocaleString('fr-FR')}</button>`;
+  return `<div class="shop-item">${cardHTML(p,{locked:false})}<div class="shop-buy">${owned?'<small class="small">✅ Dans ta collection</small>':'<small class="small">Prix : <b>'+price.toLocaleString('fr-FR')+' 🪙</b></small>'}${btn}</div></div>`;
+ }).join('')||'<p>Aucun joueur trouvé.</p>';
+ hydratePhotos($('playerShopList'));
+}
+function buyPlayer(id){
+ const p=futById[id];
+ if(!p||ownedCards.includes(id))return;
+ const price=playerPrice(p);
+ if(coins<price){alert('Pas assez de pièces ! Il te faut '+price.toLocaleString('fr-FR')+' pièces.');return;}
+ coins-=price;ownedCards.push(id);saveProgress();renderShop();
+}
+function selectPlayer(id){if(ownedCards.includes(id)){selectedPlayer=id;saveProgress();renderShop();}}
+function showTrophies(){
+ showOnly('trophies');
+ $('uclStatus').textContent=uclWon?'🏆 Ligue des champions remportée !':'🔒 Gagne un match 11v11 pour remporter la coupe.';
+ $('winCount').textContent=matchWins;
+  $('worldCupScores').innerHTML='<table class="score-table"><thead><tr><th>Match</th><th>Score</th></tr></thead><tbody><tr><td>Argentine – France (finale 2022)</td><td>3 – 3 (4 – 2 tab)</td></tr><tr><td>Maroc – Portugal</td><td>1 – 0</td></tr><tr><td>France – Maroc</td><td>2 – 0</td></tr><tr><td>Croatie – Maroc</td><td>2 – 1</td></tr><tr><td>Angleterre – France</td><td>1 – 2</td></tr><tr><td>Brésil – Corée du Sud</td><td>4 – 1</td></tr></tbody></table>';
+}
+function renderActivePlayer(){
+ const p=starPlayers.find(x=>x.id===selectedPlayer),fp=futById[selectedPlayer];
+ if(!p&&fp){$('activePlayer').innerHTML='<i class="slot-photo" style="width:58px;height:58px" data-pid="'+fp.id+'"></i><strong>'+esc(fp.name)+' · '+fp.ovr+'</strong>';hydratePhotos($('activePlayer'),true);return;}
+ $('activePlayer').innerHTML=p?`<img src="${p.photo}" alt="${p.name}" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 240 240\'%3E%3Crect width=\'240\' height=\'240\' fill=\'%231b3150\'/%3E%3Ccircle cx=\'120\' cy=\'86\' r=\'42\' fill=\'%23d7e4f2\'/%3E%3Cpath d=\'M35 240c5-62 38-92 85-92s80 30 85 92\' fill=\'%23d7e4f2\'/%3E%3C/svg%3E'"><strong>${p.name} · N° ${p.number}</strong>`:'<span style="font-size:42px">🧍</span><strong>Joueur de base</strong>';
+}
+function showMenu(){gameToken++;busy=false;finished=true;showOnly('menu');saveProgress();}
+let clubCountryFilter=null;
+function showClubs(){clubCountryFilter=null;showOnly('clubs');$('clubSearch').value='';renderClubs();}
+function showCountryClubs(code){
+ const c=countries.find(x=>x.code===code);
+ clubCountryFilter=code==='GB'?['Angleterre','Écosse','Royaume-Uni']:[c.name];
+ showOnly('clubs');$('clubSearch').value='';renderClubs();
+}
+function renderClubs(){
+ const q=($('clubSearch')?.value||'').trim().toLocaleLowerCase('fr');
+ const filtered=clubs.filter(c=>(!clubCountryFilter||clubCountryFilter.includes(c.country))&&(c.name+' '+c.country+' '+c.league).toLocaleLowerCase('fr').includes(q));
+ $('clubList').innerHTML=filtered.map(c=>`<div class="club-card"><div class="club-logo ${c.logo?'has-img':''}" style="--club-color:${c.color}">${c.logo?`<img src="${c.logo}" alt="${c.name}" loading="lazy" referrerpolicy="no-referrer" onerror="logoFail(this,'${c.id}')">`:c.crest}</div><h3>${c.name}</h3><p>${c.country} · ${c.league}</p><p>✅ Disponible</p><button onclick="chooseClub('${c.id}')">Choisir ce club</button></div>`).join('')||'<p>Aucun club trouvé pour ce pays.</p>';
+}
+function showCountries(){showOnly('countries');$('countrySearch').value='';renderCountries();}
+function renderCountries(){const q=($('countrySearch')?.value||'').toLocaleLowerCase('fr');$('countryList').innerHTML=countries.filter(c=>c.name.toLocaleLowerCase('fr').includes(q)).map(c=>`<div class="country-item" style="cursor:pointer" onclick="showCountryClubs(\'${c.code}\')"><span>${countryFlag(c.code)}</span>${c.name}</div>`).join('');}
+function countryFlag(code){return [...code.toUpperCase()].map(ch=>String.fromCodePoint(127397+ch.charCodeAt(0))).join('');}
+function chooseClub(id){const c=clubs.find(x=>x.id===id);if(c){fillTeamSelects();showOnly('matchSetup');$('homeTeam').value=id;if($('awayTeam').value===id)$('awayTeam').value=clubs.find(x=>x.id!==id).id;updateMatchPreview();}}
+function clubLogo(c,cls){return `<span class="club-logo ${c.logo?'has-img':''} ${cls||''}" style="--club-color:${c.color}">${c.logo?`<img src="${c.logo}" alt="" referrerpolicy="no-referrer" onerror="logoFail(this,'${c.id}')">`:c.crest}</span>`;}
+function updateMatchPreview(){
+ const h=clubs.find(c=>c.id===$('homeTeam').value),a=clubs.find(c=>c.id===$('awayTeam').value),r=teamRating();
+ if(!h||!a){$('matchPreview').innerHTML='';return;}
+ $('matchPreview').innerHTML=`<div class="mp-side">${clubLogo(h)}<strong>${esc(h.name)}</strong>${r!==null?`<small class="small">🛡️ ${esc(team.name)} · Général ${r}</small>`:'<small class="small">Compose ton équipe FUT pour un bonus</small>'}</div><div class="mp-vs">VS</div><div class="mp-side">${clubLogo(a)}<strong>${esc(a.name)}</strong><small class="small">${esc(a.league)}</small></div>`;
+}
+function fillTeamSelects(){
+ const opts=clubs.map(c=>`<option value="${c.id}">${c.crest} ${c.name} — ${c.league}</option>`).join('');
+ $('homeTeam').innerHTML=opts;$('awayTeam').innerHTML=opts;
+ $('homeTeam').value='real';$('awayTeam').value='barca';
+ if(team.club&&clubs.some(c=>c.id===team.club)){$('homeTeam').value=team.club;if($('awayTeam').value===team.club)$('awayTeam').value=clubs.find(c=>c.id!==team.club).id;}
+ updateMatchPreview();
+}
+function openMatchSetup(){fillTeamSelects();showOnly('matchSetup');}
+function startGame(which){
+ gameToken++;mode=which;scores=[0,0];shots=[0,0];player=0;busy=false;finished=false;
+ document.querySelectorAll('#play .controls button').forEach(b=>b.disabled=false);
+ $('ball').style.left='50%';$('ball').style.bottom='22px';$('ball').style.fontSize='38px';$('keeper').style.left='50%';
+ showOnly('play');renderActivePlayer();
+ $('rules').textContent=mode==='solo'?'5 tirs pour marquer un maximum de buts.':'Chaque joueur a 5 tirs. À vous de jouer chacun votre tour !';
+ update();$('message').textContent='À toi de tirer !';
+}
+function update(){
+ if(mode==='solo'){
+  $('score').innerHTML='<div>Buts<strong>'+scores[0]+'</strong></div><div>Tirs<strong>'+shots[0]+' / 5</strong></div>';
+  $('turn').textContent='👤 Mode solo';
+ }else{
+  $('score').innerHTML='<div>Joueur 1<strong>'+scores[0]+' buts · '+shots[0]+'/5</strong></div><div>Joueur 2<strong>'+scores[1]+' buts · '+shots[1]+'/5</strong></div>';
+  $('turn').textContent='🎮 Au tour du joueur '+(player+1);
+ }
+}
+function shoot(direction){
+ if(busy||finished||shots[player]>=5)return;
+ busy=true;shots[player]++;const token=gameToken;
+ const keeperDirection=['left','center','right'][Math.floor(Math.random()*3)];
+ $('keeper').style.left=({left:'31%',center:'50%',right:'69%'}[keeperDirection]);
+ $('ball').style.left=({left:'31%',center:'50%',right:'69%'}[direction]);
+ $('ball').style.bottom='155px';$('ball').style.fontSize='29px';
+ const scored=direction!==keeperDirection;
+ if(scored){scores[player]++;addCoins(50);}
+ $('message').textContent=scored?'🥅 BUUUUT ! 🪙 +50 pièces !':'🧤 Arrêt du gardien !';
+ update();
+ document.querySelectorAll('#play .controls button').forEach(b=>b.disabled=true);
+ setTimeout(()=>{
+  if(token!==gameToken)return;
+  $('ball').style.left='50%';$('ball').style.bottom='22px';$('ball').style.fontSize='38px';$('keeper').style.left='50%';
+  if(mode==='solo'){
+   if(shots[0]===5){finished=true;$('message').textContent='🏁 Terminé ! Tu as marqué '+scores[0]+' but(s) sur 5.';completed++;saveProgress();}
+   else $('message').textContent='Tir suivant !';
+  }else{
+   if(shots[0]===5&&shots[1]===5){
+    finished=true;$('message').textContent=scores[0]===scores[1]?'🤝 Égalité ! '+scores[0]+' - '+scores[1]+' !':'🏆 Joueur '+(scores[0]>scores[1]?1:2)+' gagne ! '+scores[0]+' - '+scores[1]+' !';
+    completed++;saveProgress();
+   }else{
+    player=player===0?1:0;while(shots[player]===5&&shots[1-player]<5)player=1-player;
+    $('message').textContent='Au joueur '+(player+1)+' de tirer !';update();
+   }
+  }
+  document.querySelectorAll('#play .controls button').forEach(b=>b.disabled=finished);busy=false;
+ },850);
+}
+function startMatch(){
+ const h=clubs.find(c=>c.id===$('homeTeam').value),a=clubs.find(c=>c.id===$('awayTeam').value);
+ if(!h||!a||h.id===a.id){$('matchMessage').textContent='Choisis deux clubs différents.';return;}
+ match={minute:0,home:0,away:0,homeId:h.id,awayId:a.id,homeName:h.name,awayName:a.name,finished:false,pressure:0,ballSide:'center'};
+ document.querySelectorAll('.match-actions button').forEach(b=>b.disabled=false);
+ $('matchTitle').textContent='🏟️ '+h.name+' contre '+a.name+' · 11v11';
+ buildMatchLineups(h,a);showOnly('matchPlay');renderMatch();$('matchMessage').textContent='🔔 Coup d’envoi ! Fais une passe pour construire ton action.'+(teamRating()!==null?' 🛡️ Force de ton équipe FUT : '+teamRating()+'.':'');
+}
+const clubKey=n=>normTxt(n).replace(/[^a-z0-9]/g,'');
+function clubSquad(c){
+ const kc=clubKey(c.name);
+ return futPlayers.filter(p=>{if(p.club==='Légende')return false;const kp=clubKey(p.club);return kp===kc||(kp.length>=5&&kc.length>=5&&(kp.includes(kc)||kc.includes(kp)));});
+}
+function sideLayout(fid,side){
+ const rows=FORMATIONS[fid].rows,n=rows.length,out=[];
+ rows.forEach((r,ri)=>{const d=n-1-ri,x=8+d*(52/(n-1));r.forEach(([g,l],i)=>{const y=(i+1)*100/(r.length+1);out.push({g,l,x:side==='home'?x:100-x,y,row:ri,mid:ri===0&&i===Math.floor(r.length/2)});});});
+ return out;
+}
+function pickSquadFor(pool,slots){
+ const sorted=pool.slice().sort((a,b)=>b.ovr-a.ovr),used=new Set(),res=slots.map(()=>null);
+ slots.forEach((sl,i)=>{const b=sorted.find(p=>p.group===sl.g&&!used.has(p.id));if(b){res[i]=b;used.add(b.id);}});
+ slots.forEach((sl,i)=>{if(res[i]||sl.g==='GK')return;const b=sorted.find(p=>p.group!=='GK'&&!used.has(p.id));if(b){res[i]=b;used.add(b.id);}});
+ return res;
+}
+function buildMatchLineups(h,a){
+ $('matchPitch').querySelectorAll('.player-dot').forEach(n=>n.remove());
+ const hs=sideLayout(team.formation,'home');
+ const hp=team.slots.map(id=>id?futById[id]:null);
+ const as=sideLayout('433','away'),ap=pickSquadFor(clubSquad(a),as);
+ matchLineup={home:hs.map((sl,i)=>({...sl,p:hp[i]||null})),away:as.map((sl,i)=>({...sl,p:ap[i]||null}))};
+}
+function drawPlayers(ballSide='center'){
+ const pitch=$('matchPitch');
+ if(!pitch.querySelector('.player-dot')){
+  ['home','away'].forEach(side=>matchLineup[side].forEach((sl,i)=>{
+   const d=document.createElement('div');d.className='player-dot '+side+(side==='home'&&sl.mid?' active':'');
+   d.style.left=sl.x+'%';d.style.top=sl.y+'%';
+   if(sl.p){d.classList.add('real');d.title=sl.p.name+' ('+sl.p.pos+')';d.innerHTML='<i class="dot-photo" data-pid="'+sl.p.id+'"></i><em>'+esc(shortName(sl.p.name))+'</em>';}
+   else d.textContent=String(i+1);
+   pitch.appendChild(d);
+  }));
+  hydratePhotos(pitch,true);
+ }
+ const spots={home:['58%','50%'],away:['43%','50%'],center:['50%','50%'],left:['30%','30%'],right:['70%','70%']};
+ const spot=spots[ballSide]||spots.center;$('matchBall').style.left=spot[0];$('matchBall').style.top=spot[1];
+}
+function lineupName(side,groups){
+ const l=(matchLineup[side]||[]).filter(x=>x.p&&groups.includes(x.p.group));
+ return l.length?l[Math.floor(Math.random()*l.length)].p.name:null;
+}
+function renderMatch(){
+ const hc=clubs.find(c=>c.id===match.homeId),ac=clubs.find(c=>c.id===match.awayId),tr=teamRating();
+ $('matchScore').innerHTML='<div>'+(hc?clubLogo(hc,'mini'):'')+match.homeName+(tr!==null?'<small class="small" style="display:block">🛡️ Général '+tr+'</small>':'')+'<strong>'+match.home+'</strong></div><div>'+(ac?clubLogo(ac,'mini'):'')+match.awayName+'<strong>'+match.away+'</strong></div>';
+ $('matchClock').textContent='⏱️ '+match.minute+'e minute';
+ drawPlayers(match.ballSide||'center');
+}
+function matchAction(action){
+ if(match.finished)return;
+ match.minute=Math.min(90,match.minute+(action==='pass'?8:action==='shoot'?10:7));
+ let event='';
+ if(action==='pass'){
+  match.pressure=Math.min(3,match.pressure+1);match.ballSide='home';
+  event=['Belle circulation du ballon !','Une passe en profondeur trouve un partenaire.','Le milieu garde la possession.'][Math.floor(Math.random()*3)];
+  if(Math.random()<.22+match.pressure*.09+teamBonus()){match.home++;addCoins(50);{const n=lineupName('home',['ATT','MID']);event='⚽ BUT'+(n?' de '+n:'')+' ! Une belle combinaison se termine au fond des filets ! 🪙 +50';}match.pressure=0;}
+  else if(Math.random()<Math.max(.02,.10-teamBonus()/2)){match.away++;match.pressure=0;match.ballSide='away';{const n=lineupName('away',['ATT','MID']);event='⚠️ Ballon perdu… contre-attaque et but'+(n?' de '+n:' adverse')+' !';}}
+ }else if(action==='shoot'){
+  const chance=.18+match.pressure*.13+teamBonus();
+  if(Math.random()<chance){match.home++;addCoins(50);{const n=lineupName('home',['ATT','MID']);event='⚽ BUUUUT'+(n?' de '+n:'')+' ! Frappe réussie ! 🪙 +50';}}
+  else {const gk=lineupName('away',['GK']);event=Math.random()<.5?(gk?gk+' repousse le tir.':'Le gardien adverse repousse le tir.'):'Le tir passe à côté.';}
+  match.pressure=0;match.ballSide='away';
+  if(Math.random()<Math.max(.02,.12-teamBonus()/2)){match.away++;{const n=lineupName('away',['ATT','MID']);event+=' ⚠️ Contre-attaque adverse : but encaissé'+(n?' ('+n+')':'')+'.';}}
+ }else{
+  if(Math.random()<.05){match.away++;{const n=lineupName('away',['ATT','MID']);event='⚠️ Malgré ta défense, '+(n?n:'l’adversaire')+' marque !';}match.pressure=0;}
+  else{event='🛡️ Bonne défense ! Tu récupères le ballon.';match.pressure=Math.min(3,match.pressure+1);}
+  match.ballSide='away';
+ }
+ if(match.minute>=90){
+  match.minute=90;match.finished=true;
+  event+=' 🏁 Fin du match ! '+(match.home>match.away?'Victoire !':match.home<match.away?'L’adversaire gagne.':'Match nul !');
+  if(match.home>match.away){matchWins++;uclWon=true;addCoins(500);event+=' 🪙 +500 de bonus !';}
+  completed++;saveProgress();
+  document.querySelectorAll('.match-actions button').forEach(b=>b.disabled=true);
+ }
+ $('matchMessage').textContent=event;renderMatch();
+}
+
+/* ===== PROFILS ===== */
+function shortName(n){const t=n.split(' ');return(t.length>=2&&/^[a-zà-ÿ]/.test(t[t.length-2]))?t.slice(-2).join(' '):t[t.length-1];}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function getProfiles(){const l=parseJSON(store.get('fcProfiles','[]'),[]);return Array.isArray(l)?l:[];}
+function showLogin(){
+ saveProgress();currentUser=null;showOnly('login');
+ $('pseudoInput').value=store.get('fcLastUser','');
+ const list=getProfiles();
+ $('loginHint').textContent=list.length?'Ou choisis un profil existant :':'Nouveau ici ? Tape un pseudo : tu recevras 100 pièces de bienvenue !';
+ $('profileList').innerHTML=list.map(n=>`<button class="back" onclick="loginAs(this.dataset.n)" data-n="${esc(n)}">👤 ${esc(n)}</button>`).join('');
+}
+function submitPseudo(){
+ const name=$('pseudoInput').value.replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,16);
+ if(!name){alert('Entre un pseudo (lettres, chiffres).');return;}
+ loginAs(name);
+}
+function loginAs(name){
+ let d=parseJSON(store.get('fcProfile:'+name,'null'),null);
+ if(!d){
+  d={coins:100};
+  if(!getProfiles().length&&store.get('fcCoins',null)!==null){
+   d={completed:Number(store.get('fcCompleted',0))||0,coins:Number(store.get('fcCoins',0))||0,ownedPlayers:parseJSON(store.get('fcOwnedPlayers','[]'),[]),selectedPlayer:store.get('fcSelectedPlayer','base'),matchWins:Number(store.get('fcMatchWins',0))||0,uclWon:store.get('fcUclWon','false')==='true',playerStock:parseJSON(store.get('fcPlayerStock','null'),null)};
+  }
+ }
+ currentUser=name;
+ completed=Number(d.completed)||0;coins=Number.isFinite(Number(d.coins))?Number(d.coins):0;
+ ownedPlayers=Array.isArray(d.ownedPlayers)?d.ownedPlayers:[];
+ selectedPlayer=d.selectedPlayer||'base';matchWins=Number(d.matchWins)||0;uclWon=!!d.uclWon;
+ playerStock=(d.playerStock&&typeof d.playerStock==='object')?d.playerStock:{};
+ starPlayers.forEach(p=>{if(typeof playerStock[p.id]!=='number')playerStock[p.id]=ownedPlayers.includes(p.id)?9:10;});
+ ownedCards=(Array.isArray(d.ownedCards)?d.ownedCards:[]).filter(id=>futById[id]);
+ const t=d.team||{};
+ const ofm=(Array.isArray(t.ownedForms)?t.ownedForms.filter(x=>FORMATIONS[x]):[]);if(!ofm.includes('433'))ofm.unshift('433');
+ const fid=(FORMATIONS[t.formation]&&ofm.includes(t.formation))?t.formation:'433';
+ team={name:typeof t.name==='string'&&t.name?t.name:'Mon équipe',formation:fid,ownedForms:ofm,club:clubs.some(c=>c.id===t.club)?t.club:null,slots:Array.from({length:11},(_,k)=>{const id=Array.isArray(t.slots)?t.slots[k]:null;return id&&ownedCards.includes(id)?id:null;})};
+ buildFormation(fid);
+ const list=getProfiles();if(!list.includes(name)){list.push(name);store.set('fcProfiles',JSON.stringify(list));}
+ store.set('fcLastUser',name);
+ $('userName').textContent=name;
+ showMenu();
+}
+
+/* ===== CARTES FUT ===== */
+const FUT_DATA=`Kylian Mbappé|ST|FR|Real Madrid|91|97|90|80|92|36|78
+Erling Haaland|ST|NO|Manchester City|91|87|93|68|80|45|90
+Harry Kane|ST|ENG|Bayern Munich|90|68|94|84|82|48|84
+Robert Lewandowski|ST|PL|FC Barcelona|87|74|90|79|82|44|80
+Lautaro Martínez|ST|AR|Inter Milan|88|78|88|74|85|48|82
+Victor Osimhen|ST|NG|Galatasaray|87|90|86|66|82|45|84
+Viktor Gyökeres|ST|SE|Arsenal|86|84|86|72|82|40|86
+Alexander Isak|ST|SE|Liverpool|87|86|87|72|87|38|78
+Julián Álvarez|ST|AR|Atlético de Madrid|86|82|85|76|85|50|78
+Karim Benzema|ST|FR|Al-Hilal|84|70|85|80|84|40|78
+Cristiano Ronaldo|ST|PT|Al-Nassr|85|74|90|75|79|35|76
+Marcus Thuram|ST|FR|Inter Milan|84|85|82|76|82|42|82
+Dušan Vlahović|ST|RS|Juventus|83|78|86|65|78|38|86
+Serhou Guirassy|ST|GN|Borussia Dortmund|84|80|86|68|80|40|82
+Ollie Watkins|ST|ENG|Aston Villa|83|84|83|72|82|45|78
+Hugo Ekitiké|ST|FR|Liverpool|83|86|82|70|84|35|76
+Jonathan David|ST|CA|Juventus|82|80|82|74|84|42|72
+Matheus Cunha|ST|BR|Manchester United|83|80|82|78|86|45|75
+Omar Marmoush|ST|EG|Manchester City|85|88|84|76|88|40|72
+Mikel Oyarzabal|ST|ES|Real Sociedad|84|78|84|80|84|50|74
+Antoine Griezmann|ST|FR|Atlético de Madrid|85|74|86|84|86|60|72
+Gabriel Jesus|ST|BR|Arsenal|80|80|80|74|84|42|72
+Nicolas Jackson|ST|SN|Chelsea|80|86|80|68|82|38|74
+Mateo Retegui|ST|IT|Al-Qadsiah|81|78|85|66|76|38|82
+Moise Kean|ST|IT|Fiorentina|79|82|80|64|78|35|78
+Endrick|ST|BR|Real Madrid|78|82|78|66|82|35|74
+Rasmus Højlund|ST|DK|Napoli|78|86|78|62|76|36|80
+Darwin Núñez|ST|UY|Al-Hilal|79|90|78|62|76|38|86
+Amine Gouiri|ST|DZ|Marseille|80|80|80|76|84|40|70
+Mohamed Amoura|ST|DZ|VfL Wolfsburg|79|91|79|68|82|36|74
+Ousmane Dembélé|RW|FR|Paris Saint-Germain|90|90|86|82|92|40|66
+Mohamed Salah|RW|EG|Liverpool|90|88|89|83|89|45|75
+Lamine Yamal|RW|ES|FC Barcelona|90|88|82|86|93|35|64
+Raphinha|LW|BR|FC Barcelona|88|86|86|82|88|50|72
+Vinícius Júnior|LW|BR|Real Madrid|90|95|84|80|93|30|68
+Rodrygo|RW|BR|Real Madrid|85|88|82|78|88|35|65
+Bukayo Saka|RW|ENG|Arsenal|88|86|82|83|88|55|72
+Michael Olise|RW|FR|Bayern Munich|88|86|84|85|91|40|65
+Khvicha Kvaratskhelia|LW|GE|Paris Saint-Germain|88|86|83|82|91|40|68
+Bradley Barcola|LW|FR|Paris Saint-Germain|85|91|80|76|87|40|68
+Désiré Doué|RW|FR|Paris Saint-Germain|86|87|80|82|90|42|64
+Rafael Leão|LW|PT|AC Milan|86|93|82|78|90|35|78
+Lionel Messi|RW|AR|Inter Miami|87|75|88|90|92|35|65
+Neymar|LW|BR|Santos|82|78|80|84|90|35|60
+Son Heung-min|LW|KR|Los Angeles FC|85|83|88|80|85|42|70
+Riyad Mahrez|RW|DZ|Al-Ahli|83|78|80|83|88|40|60
+Kingsley Coman|LW|FR|Al-Nassr|83|90|80|78|87|35|70
+Leroy Sané|RW|DE|Galatasaray|84|88|82|80|88|36|72
+Jérémy Doku|LW|BE|Manchester City|83|94|74|76|90|40|68
+Luis Díaz|LW|CO|Bayern Munich|86|90|82|80|89|45|72
+Cody Gakpo|LW|NL|Liverpool|84|84|84|78|86|48|80
+Nico Williams|LW|ES|Athletic Bilbao|85|92|78|78|89|40|68
+Ademola Lookman|LW|NG|Atalanta|84|88|82|76|86|42|74
+Bryan Mbeumo|RW|CM|Manchester United|84|85|82|80|86|45|72
+Gabriel Martinelli|LW|BR|Arsenal|83|90|80|76|86|42|68
+Marcus Rashford|LW|ENG|FC Barcelona|82|88|82|76|84|38|70
+Mohammed Kudus|RW|GH|Tottenham|82|84|78|76|86|50|78
+Christian Pulisic|LW|US|AC Milan|83|82|80|78|86|45|70
+Sadio Mané|LW|SN|Al-Nassr|80|85|80|76|84|45|74
+Ismaïla Sarr|RW|SN|Crystal Palace|82|92|78|72|84|40|72
+Kenan Yıldız|LW|TR|Juventus|82|84|78|78|88|36|64
+Estêvão|RW|BR|Chelsea|80|84|76|76|90|32|62
+Savinho|RW|BR|Manchester City|81|88|74|78|90|38|62
+Alejandro Garnacho|LW|AR|Chelsea|80|88|76|72|86|35|68
+Takefusa Kubo|RW|JP|Real Sociedad|80|84|76|78|88|40|60
+Franco Mastantuono|RW|AR|Real Madrid|78|78|74|78|84|40|65
+Francisco Conceição|RW|PT|Juventus|80|90|74|76|88|40|64
+Anis Hadj Moussa|RW|DZ|Feyenoord|77|88|72|72|84|34|66
+Rodri|CDM|ES|Manchester City|90|65|80|88|86|88|84
+Declan Rice|CM|ENG|Arsenal|88|74|76|84|82|86|86
+Jude Bellingham|CAM|ENG|Real Madrid|90|78|86|86|89|78|84
+Federico Valverde|CM|UY|Real Madrid|88|88|82|82|84|80|82
+Aurélien Tchouaméni|CDM|FR|Real Madrid|85|72|74|82|80|85|84
+Eduardo Camavinga|CM|FR|Real Madrid|84|78|68|82|86|82|78
+Arda Güler|CAM|TR|Real Madrid|83|78|80|85|88|45|60
+Pedri|CM|ES|FC Barcelona|88|76|78|88|91|68|66
+Gavi|CM|ES|FC Barcelona|82|78|68|80|86|76|72
+Frenkie de Jong|CM|NL|FC Barcelona|86|78|72|87|90|78|76
+Vitinha|CM|PT|Paris Saint-Germain|88|76|80|90|90|72|70
+João Neves|CM|PT|Paris Saint-Germain|86|78|70|84|86|82|76
+Fabián Ruiz|CM|ES|Paris Saint-Germain|85|70|82|86|86|70|78
+Warren Zaïre-Emery|CM|FR|Paris Saint-Germain|82|78|70|80|84|74|78
+Martin Ødegaard|CAM|NO|Arsenal|88|74|82|90|90|60|62
+Joshua Kimmich|CM|DE|Bayern Munich|88|68|78|90|86|82|76
+Jamal Musiala|CAM|DE|Bayern Munich|88|83|80|85|93|52|65
+Florian Wirtz|CAM|DE|Liverpool|88|80|81|88|91|50|65
+Phil Foden|CAM|ENG|Manchester City|87|80|83|87|90|50|65
+Bernardo Silva|CM|PT|Manchester City|87|74|80|88|91|66|64
+Kevin De Bruyne|CAM|BE|Napoli|88|70|85|93|86|56|75
+Alexis Mac Allister|CM|AR|Liverpool|86|70|78|87|86|80|78
+Ryan Gravenberch|CM|NL|Liverpool|85|76|72|82|88|78|80
+Dominik Szoboszlai|CAM|HU|Liverpool|85|80|84|84|86|66|78
+Cole Palmer|CAM|ENG|Chelsea|88|78|86|86|90|42|66
+Enzo Fernández|CM|AR|Chelsea|84|72|76|86|84|76|74
+Bruno Fernandes|CAM|PT|Manchester United|87|72|84|90|86|66|76
+Casemiro|CDM|BR|Manchester United|80|50|70|76|72|82|84
+Rayan Cherki|CAM|FR|Manchester City|83|78|76|84|90|36|60
+Eberechi Eze|CAM|ENG|Arsenal|83|80|80|80|88|42|66
+Xavi Simons|CAM|NL|Tottenham|83|82|78|82|88|42|62
+Luka Modrić|CM|HR|AC Milan|82|60|74|86|86|72|62
+Nicolò Barella|CM|IT|Inter Milan|86|76|76|85|86|78|78
+Hakan Çalhanoğlu|CM|TR|Inter Milan|85|64|84|88|78|72|76
+Sandro Tonali|CM|IT|Newcastle United|84|72|74|84|82|80|78
+Bruno Guimarães|CM|BR|Newcastle United|85|66|78|86|87|78|78
+Scott McTominay|CM|SCO|Napoli|83|70|80|74|76|78|84
+Martín Zubimendi|CDM|ES|Arsenal|85|68|68|84|82|86|78
+Adrien Rabiot|CM|FR|AC Milan|82|74|72|80|82|76|82
+Youri Tielemans|CM|BE|Aston Villa|82|72|78|84|82|72|74
+Lucas Paquetá|CAM|BR|West Ham|82|72|78|84|86|64|70
+Teun Koopmeiners|CM|NL|Juventus|82|68|80|82|78|80|80
+Manuel Locatelli|CDM|IT|Juventus|80|60|68|82|78|80|76
+Granit Xhaka|CM|CH|Sunderland|80|50|74|84|78|78|78
+Weston McKennie|CM|US|Juventus|77|76|68|72|74|74|80
+Brahim Díaz|CAM|MA|Real Madrid|82|78|76|80|88|40|58
+Ismaël Bennacer|CM|DZ|Dinamo Zagreb|80|74|66|80|86|78|70
+Houssem Aouar|CAM|DZ|Al-Ittihad|78|68|74|80|84|58|66
+Ibrahim Maza|CAM|DZ|Bayer Leverkusen|78|76|72|80|86|40|60
+Farès Chaïbi|CAM|DZ|Eintracht Frankfurt|76|72|70|78|82|54|64
+Sofyan Amrabat|CDM|MA|Fiorentina|78|68|60|76|78|82|80
+Franck Kessié|CM|CI|Al-Ahli|78|72|70|74|76|74|84
+Virgil van Dijk|CB|NL|Liverpool|88|76|60|72|72|90|88
+William Saliba|CB|FR|Arsenal|88|78|44|68|72|89|84
+Gabriel Magalhães|CB|BR|Arsenal|87|72|56|66|68|88|88
+Rúben Dias|CB|PT|Manchester City|87|66|48|70|70|89|84
+Antonio Rüdiger|CB|DE|Real Madrid|86|82|50|62|66|86|88
+Éder Militão|CB|BR|Real Madrid|84|82|44|64|70|84|82
+Dayot Upamecano|CB|FR|Bayern Munich|84|84|42|64|68|84|86
+Jonathan Tah|CB|DE|Bayern Munich|84|76|40|62|66|85|84
+Kim Min-jae|CB|KR|Bayern Munich|82|78|36|60|64|84|86
+Marquinhos|CB|BR|Paris Saint-Germain|87|72|54|78|76|88|78
+Willian Pacho|CB|EC|Paris Saint-Germain|84|80|40|68|70|85|80
+Alessandro Bastoni|CB|IT|Inter Milan|87|74|50|82|78|86|78
+Pau Cubarsí|CB|ES|FC Barcelona|84|74|38|76|76|82|68
+Ronald Araújo|CB|UY|FC Barcelona|84|84|40|58|66|85|88
+Josko Gvardiol|CB|HR|Manchester City|85|82|56|70|74|85|82
+Matthijs de Ligt|CB|NL|Manchester United|82|70|50|66|68|84|84
+Lisandro Martínez|CB|AR|Manchester United|83|66|44|74|72|85|78
+Aïssa Mandi|CB|DZ|Lille|78|66|42|68|66|80|76
+Trent Alexander-Arnold|RB|ENG|Real Madrid|86|76|70|91|80|74|66
+Achraf Hakimi|RB|MA|Paris Saint-Germain|87|93|76|82|82|76|76
+Jules Koundé|RB|FR|FC Barcelona|85|82|56|74|78|84|76
+Dani Carvajal|RB|ES|Real Madrid|84|74|58|78|76|82|80
+Ben White|RB|ENG|Arsenal|82|74|52|74|74|80|76
+Reece James|RB|ENG|Chelsea|83|78|68|80|78|80|76
+Jeremie Frimpong|RB|NL|Liverpool|82|92|66|74|86|70|70
+Youcef Atal|RB|DZ|OGC Nice|77|84|56|70|78|72|72
+Alphonso Davies|LB|CA|Bayern Munich|84|95|56|74|84|78|78
+Theo Hernández|LB|FR|Al-Hilal|84|90|72|76|82|78|82
+Nuno Mendes|LB|PT|Paris Saint-Germain|87|91|62|76|86|82|76
+Andrew Robertson|LB|SCO|Liverpool|83|82|58|82|80|80|78
+Federico Dimarco|LB|IT|Inter Milan|85|80|74|86|80|74|74
+Ferland Mendy|LB|FR|Real Madrid|82|88|44|66|74|82|82
+Ramy Bensebaini|LB|DZ|Borussia Dortmund|79|76|60|72|72|78|82
+Noussair Mazraoui|LB|MA|Manchester United|80|80|56|74|78|78|72
+Thibaut Courtois|GK|BE|Real Madrid|89|88|85|78|90|44|88
+Alisson|GK|BR|Liverpool|88|86|85|86|88|45|87
+Gianluigi Donnarumma|GK|IT|Manchester City|88|87|83|78|90|50|85
+Marc-André ter Stegen|GK|DE|FC Barcelona|85|83|82|88|84|50|84
+Wojciech Szczęsny|GK|PL|FC Barcelona|82|82|80|66|80|40|82
+Ederson|GK|BR|Fenerbahçe|85|82|82|92|84|52|82
+Manuel Neuer|GK|DE|Bayern Munich|84|84|83|88|82|55|84
+Mike Maignan|GK|FR|AC Milan|87|86|84|82|88|55|86
+Emiliano Martínez|GK|AR|Aston Villa|86|85|82|74|88|45|84
+David Raya|GK|ES|Arsenal|86|84|83|86|86|50|84
+Yann Sommer|GK|CH|Inter Milan|84|83|82|76|86|48|83
+Jan Oblak|GK|SI|Atlético de Madrid|87|86|84|74|90|45|88
+Gregor Kobel|GK|CH|Borussia Dortmund|86|85|84|78|88|48|86
+Lucas Chevalier|GK|FR|Paris Saint-Germain|83|82|80|82|84|48|82
+Yassine Bounou|GK|MA|Al-Hilal|84|84|82|72|86|45|83
+Édouard Mendy|GK|SN|Al-Ahli|80|80|78|70|82|46|79`;
+const FL=['VIT','TIR','PAS','DRI','DÉF','PHY'],GKL=['PLO','MAN','REL','RÉF','VIT','PLA'];
+const tierOf=o=>o>=90?'special':o>=86?'rare':o>=80?'gold':'silver';
+const tierName={special:'ICÔNE',rare:'OR RARE',gold:'OR',silver:'ARGENT'};
+const groupOf=pos=>pos==='GK'?'GK':['CB','LB','RB'].includes(pos)?'DEF':['CDM','CM','CAM'].includes(pos)?'MID':'ATT';
+const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const futPlayers=FUT_DATA.trim().split('\n').map(l=>{
+ const [name,pos,nat,club,ovr,a,b,c,d,e,f]=l.split('|');
+ return{id:slug(name),name,pos,nat,club,ovr:+ovr,stats:[+a,+b,+c,+d,+e,+f],labels:pos==='GK'?GKL:FL,tier:tierOf(+ovr),group:groupOf(pos)};
+});
+const futById=Object.fromEntries(futPlayers.map(p=>[p.id,p]));
+/* ===== JOUEURS SUPPLÉMENTAIRES (notes approximatives, stats générées) ===== */
+const EXTRA_DATA=`Arsenal|Bukayo Saka,RW,ENG,88;Martin Ødegaard,CAM,NO,86;Declan Rice,CM,ENG,87;Gabriel Martinelli,LW,BR,82;Kai Havertz,ST,DE,83;Viktor Gyökeres,ST,SE,85;Leandro Trossard,LW,BE,80;Riccardo Calafiori,LB,IT,82;Jurriën Timber,RB,NL,83;Noni Madueke,RW,ENG,80;Mikel Merino,CM,ES,81;Gabriel Jesus,ST,BR,79;Christian Nørgaard,CDM,DK,76;Myles Lewis-Skelly,LB,ENG,76;Ethan Nwaneri,CAM,ENG,75;Kepa Arrizabalaga,GK,ES,76
+Manchester City|Phil Foden,CAM,ENG,85;Bernardo Silva,CM,PT,86;Jérémy Doku,LW,BE,83;Savinho,RW,BR,81;Tijjani Reijnders,CM,NL,82;Rayan Cherki,CAM,FR,82;Rayan Aït-Nouri,LB,DZ,80;Nico O'Reilly,LB,ENG,78;Matheus Nunes,CM,PT,79;Mateo Kovačić,CM,HR,80;Abdukodir Khusanov,CB,UZ,78;John Stones,CB,ENG,82;Nathan Aké,CB,NL,80;Omar Marmoush,ST,EG,84;James Trafford,GK,ENG,77;Rodri,CDM,ES,90;Erling Haaland,ST,NO,91
+Liverpool|Mohamed Salah,RW,EG,89;Florian Wirtz,CAM,DE,86;Alexander Isak,ST,SE,86;Cody Gakpo,LW,NL,83;Dominik Szoboszlai,CM,HU,85;Alexis Mac Allister,CM,AR,84;Ryan Gravenberch,CM,NL,85;Hugo Ekitiké,ST,FR,82;Conor Bradley,RB,NIR,80;Ibrahima Konaté,CB,FR,84;Milos Kerkez,LB,HU,79;Curtis Jones,CM,ENG,78;Wataru Endo,CDM,JP,76;Giorgi Mamardashvili,GK,GE,82;Federico Chiesa,RW,IT,77
+Chelsea|Cole Palmer,CAM,ENG,87;Enzo Fernández,CM,AR,84;Moisés Caicedo,CDM,EC,85;Nicolas Jackson,ST,SN,80;João Pedro,ST,BR,82;Pedro Neto,RW,PT,81;Estêvão,RW,BR,82;Levi Colwill,CB,ENG,81;Wesley Fofana,CB,FR,79;Malo Gusto,RB,FR,79;Marc Cucurella,LB,ES,81;Robert Sánchez,GK,ES,77;Liam Delap,ST,ENG,77;Jamie Gittens,LW,ENG,77;Trevoh Chalobah,CB,ENG,77;Andrey Santos,CM,BR,76;Jorrel Hato,CB,NL,79;Mike Penders,GK,BE,74
+Manchester United|Bruno Fernandes,CAM,PT,86;Bryan Mbeumo,RW,CM,83;Matheus Cunha,LW,BR,83;Benjamin Šeško,ST,SI,80;Casemiro,CDM,BR,79;Kobbie Mainoo,CM,ENG,79;Amad Diallo,RW,CI,80;Diogo Dalot,RB,PT,80;Harry Maguire,CB,ENG,79;Leny Yoro,CB,FR,77;Luke Shaw,LB,ENG,78;Patrick Dorgu,LB,DK,76;Senne Lammens,GK,BE,76;André Onana,GK,CM,78;Manuel Ugarte,CDM,UY,78;Joshua Zirkzee,ST,NL,76
+Tottenham|James Maddison,CAM,ENG,81;Dejan Kulusevski,RW,SE,81;Mohammed Kudus,RW,GH,82;Richarlison,ST,BR,78;Dominic Solanke,ST,ENG,80;Cristian Romero,CB,AR,85;Micky van de Ven,CB,NL,83;Pedro Porro,RB,ES,82;Destiny Udogie,LB,IT,79;João Palhinha,CDM,PT,80;Pape Matar Sarr,CM,SN,80;Guglielmo Vicario,GK,IT,82;Lucas Bergvall,CM,SE,77;Brennan Johnson,RW,WAL,78;Conor Gallagher,CM,ENG,79;Randal Kolo Muani,ST,FR,79
+Newcastle United|Anthony Gordon,LW,ENG,83;Joelinton,CM,BR,81;Sven Botman,CB,NL,81;Dan Burn,CB,ENG,77;Nick Pope,GK,ENG,80;Kieran Trippier,RB,ENG,79;Harvey Barnes,LW,ENG,79;Jacob Murphy,RW,ENG,77;Nick Woltemade,ST,DE,81;Yoane Wissa,ST,CD,80;Lewis Hall,LB,ENG,77;Malick Thiaw,CB,DE,79
+Aston Villa|Ollie Watkins,ST,ENG,83;Morgan Rogers,CAM,ENG,84;Leon Bailey,RW,JM,78;John McGinn,CM,SCO,79;Ezri Konsa,CB,ENG,80;Pau Torres,CB,ES,80;Matty Cash,RB,PL,78;Amadou Onana,CDM,BE,80;Boubacar Kamara,CDM,FR,81;Lucas Digne,LB,FR,77;Jadon Sancho,LW,ENG,76;Donyell Malen,ST,NL,79;Marco Bizot,GK,NL,76
+Brighton|Kaoru Mitoma,LW,JP,80;Georginio Rutter,CAM,FR,79;Yankuba Minteh,RW,GM,77;Carlos Baleba,CM,CM,78;Jack Hinshelwood,CM,ENG,75;Pervis Estupiñán,LB,EC,78;Lewis Dunk,CB,ENG,77;Jan Paul van Hecke,CB,NL,78;Bart Verbruggen,GK,NL,78;Brajan Gruda,CAM,DE,75;Diego Gómez,CM,PY,75;Ferdi Kadıoğlu,LB,TR,78;Danny Welbeck,ST,ENG,76
+West Ham|Jarrod Bowen,RW,ENG,81;Mateus Fernandes,CM,PT,76;Tomáš Souček,CDM,CZ,77;Crysencio Summerville,LW,NL,77;Max Kilman,CB,ENG,79;Aaron Wan-Bissaka,RB,ENG,77;Alphonse Areola,GK,FR,78;Niclas Füllkrug,ST,DE,77;Callum Wilson,ST,ENG,74
+Crystal Palace|Ismaïla Sarr,RW,SN,80;Jean-Philippe Mateta,ST,FR,80;Adam Wharton,CM,ENG,80;Daniel Muñoz,RB,CO,80;Chris Richards,CB,US,77;Maxence Lacroix,CB,FR,79;Dean Henderson,GK,ENG,80;Eddie Nketiah,ST,ENG,76;Tyrick Mitchell,LB,ENG,77;Will Hughes,CM,ENG,75;Yéremy Pino,RW,ES,78
+Everton|Jack Grealish,LW,ENG,80;Iliman Ndiaye,LW,SN,78;Jarrad Branthwaite,CB,ENG,80;Jordan Pickford,GK,ENG,82;Idrissa Gueye,CM,SN,75;James Garner,CM,ENG,78;Kiernan Dewsbury-Hall,CM,ENG,78;Dwight McNeil,LW,ENG,76;Thierno Barry,ST,FR,75;Michael Keane,CB,ENG,74;Vitaliy Mykolenko,LB,UA,76;Jake O'Brien,CB,IE,76
+Fulham|Raúl Jiménez,ST,MX,75;Emile Smith Rowe,CAM,ENG,77;Alex Iwobi,CM,NG,77;Andreas Pereira,CAM,BR,76;Antonee Robinson,LB,US,78;Joachim Andersen,CB,DK,79;Bernd Leno,GK,DE,80;Harry Wilson,RW,WAL,75;Sander Berge,CDM,NO,76;Kenny Tete,RB,NL,74;Rodrigo Muniz,ST,BR,75
+Brentford|Igor Thiago,ST,BR,79;Mikkel Damsgaard,CAM,DK,78;Kevin Schade,LW,DE,77;Nathan Collins,CB,IE,77;Jordan Henderson,CM,ENG,74;Caoimhín Kelleher,GK,IE,80;Keane Lewis-Potter,LB,ENG,76;Dango Ouattara,RW,BF,77
+Nottingham Forest|Morgan Gibbs-White,CAM,ENG,81;Chris Wood,ST,NZ,78;Elliot Anderson,CM,ENG,79;Murillo,CB,BR,79;Nikola Milenković,CB,RS,79;Ibrahim Sangaré,CDM,CI,78;Anthony Elanga,RW,SE,77;Callum Hudson-Odoi,LW,ENG,76;Matz Sels,GK,BE,77;Ola Aina,RB,NG,76;Omari Hutchinson,RW,JM,75
+Wolverhampton|Jørgen Strand Larsen,ST,NO,78;João Gomes,CM,BR,78;Emmanuel Agbadou,CB,CI,74;José Sá,GK,PT,77;Hwang Hee-chan,RW,KR,76;Mario Lemina,CM,GA,75
+Bournemouth|Evanilson,ST,BR,77;Justin Kluivert,CAM,NL,78;Marcus Tavernier,CAM,ENG,77;Ryan Christie,CM,SCO,75;Đorđe Petrović,GK,RS,76;Alex Scott,CM,ENG,76
+Real Madrid|Jude Bellingham,CM,ENG,89;Vinícius Júnior,LW,BR,89;Kylian Mbappé,ST,FR,91;Federico Valverde,CM,UY,88;Rodrygo,RW,BR,84;Eduardo Camavinga,CM,FR,84;Aurélien Tchouaméni,CDM,FR,85;Dean Huijsen,CB,ES,82;David Alaba,CB,AT,80;Álvaro Carreras,LB,ES,79;Franco Mastantuono,RW,AR,78;Arda Güler,CAM,TR,83;Endrick,ST,BR,77;Fran García,LB,ES,77;Raúl Asencio,CB,ES,77;Andriy Lunin,GK,UA,80
+FC Barcelona|Lamine Yamal,RW,ES,92;Raphinha,RW,BR,88;Pedri,CM,ES,87;Gavi,CM,ES,81;Frenkie de Jong,CM,NL,85;Robert Lewandowski,ST,PL,84;Ferran Torres,ST,ES,80;Fermín López,CAM,ES,80;Dani Olmo,CAM,ES,83;Marcus Rashford,LW,ENG,82;Alejandro Balde,LB,ES,80;Eric García,CB,ES,78;Andreas Christensen,CB,DK,79;Joan García,GK,ES,80;Marc Casadó,CDM,ES,76;Roony Bardghji,RW,SE,72
+Atlético de Madrid|Antoine Griezmann,ST,FR,85;Julián Álvarez,ST,AR,86;Alexander Sørloth,ST,NO,80;Koke,CM,ES,80;Marcos Llorente,RB,ES,82;Pablo Barrios,CM,ES,79;Giuliano Simeone,RW,AR,78;Ademola Lookman,LW,NG,82;Robin Le Normand,CB,ES,81;José María Giménez,CB,UY,81;Clément Lenglet,CB,FR,77;Nahuel Molina,RB,AR,79;Johnny Cardoso,CDM,US,77;Álex Baena,CAM,ES,81;Matteo Ruggeri,LB,IT,76
+Sevilla|Isaac Romero,ST,ES,74;Lucien Agoumé,CM,FR,74;Akor Adams,ST,NG,75;Djibril Sow,CM,CH,76;Nemanja Gudelj,CM,RS,74;Alexis Sánchez,ST,CL,73
+Real Sociedad|Mikel Oyarzabal,ST,ES,84;Takefusa Kubo,RW,JP,82;Brais Méndez,CAM,ES,79;Álex Remiro,GK,ES,79;Igor Zubeldia,CB,ES,77;Orri Óskarsson,ST,IS,74;Sergio Gómez,LB,ES,76;Carlos Soler,CM,ES,76
+Villarreal|Alberto Moleiro,CAM,ES,79;Gerard Moreno,ST,ES,79;Nicolas Pépé,RW,CI,74;Santi Comesaña,CM,ES,76;Rafa Marín,CB,ES,76;Tajon Buchanan,RW,CA,75;Ayoze Pérez,ST,ES,76;Luiz Júnior,GK,BR,76;Renato Veiga,CB,PT,77
+Athletic Club|Nico Williams,LW,ES,85;Iñaki Williams,RW,GH,80;Oihan Sancet,CAM,ES,81;Unai Simón,GK,ES,83;Dani Vivian,CB,ES,80;Aymeric Laporte,CB,ES,81;Yuri Berchiche,LB,ES,78;Álex Berenguer,LW,ES,77;Gorka Guruzeta,ST,ES,77;Mikel Jauregizar,CDM,ES,76
+Real Betis|Antony,RW,BR,80;Isco,CAM,ES,79;Giovani Lo Celso,CM,AR,79;Abde Ezzalzouli,LW,MA,79;Pablo Fornals,CM,ES,77;Marc Bartra,CB,ES,76;Héctor Bellerín,RB,ES,75;Álvaro Valles,GK,ES,76;Cucho Hernández,ST,CO,76;Natan,CB,BR,76
+Valencia|Hugo Duro,ST,ES,76;Javi Guerra,CM,ES,77;Luis Rioja,RW,ES,73
+Inter Milan|Lautaro Martínez,ST,AR,88;Marcus Thuram,ST,FR,85;Denzel Dumfries,RB,NL,82;Francesco Acerbi,CB,IT,78;Benjamin Pavard,CB,FR,80;Piotr Zieliński,CM,PL,81;Henrikh Mkhitaryan,CM,AM,78;Yann Bisseck,CB,DE,79;Carlos Augusto,LB,BR,77;Ange-Yoan Bonny,ST,FR,76;Petar Sučić,CM,HR,76;Manuel Akanji,CB,CH,82;Davide Frattesi,CM,IT,80;Pio Esposito,ST,IT,75;Luis Henrique,RW,BR,77
+AC Milan|Rafael Leão,LW,PT,85;Christian Pulisic,RW,US,83;Strahinja Pavlović,CB,RS,78;Fikayo Tomori,CB,ENG,80;Matteo Gabbia,CB,IT,76;Alexis Saelemaekers,RW,BE,78;Santiago Giménez,ST,MX,80;Ardon Jashari,CM,CH,77;Youssouf Fofana,CM,FR,79;Samuele Ricci,CM,IT,78;Davide Bartesaghi,LB,IT,74;Christopher Nkunku,ST,FR,79;Koni De Winter,CB,BE,75
+Juventus|Dušan Vlahović,ST,RS,81;Kenan Yıldız,LW,TR,84;Jonathan David,ST,CA,81;Gleison Bremer,CB,BR,83;Federico Gatti,CB,IT,78;Andrea Cambiaso,LB,IT,80;Khéphren Thuram,CM,FR,80;Lloyd Kelly,CB,ENG,77;Pierre Kalulu,CB,FR,78;Michele Di Gregorio,GK,IT,80;Francisco Conceição,RW,PT,79;Loïs Openda,ST,BE,78
+Napoli|Kevin De Bruyne,CAM,BE,85;Romelu Lukaku,ST,BE,80;Rasmus Højlund,ST,DK,78;David Neres,RW,BR,80;Alessandro Buongiorno,CB,IT,81;Giovanni Di Lorenzo,RB,IT,81;Stanislav Lobotka,CM,SK,82;André-Frank Zambo Anguissa,CM,CM,81;Sam Beukema,CB,NL,79;Alex Meret,GK,IT,80;Leonardo Spinazzola,LB,IT,77;Noa Lang,LW,NL,79;Billy Gilmour,CM,SCO,78
+AS Roma|Paulo Dybala,CAM,AR,82;Lorenzo Pellegrini,CAM,IT,80;Gianluca Mancini,CB,IT,80;Evan Ndicka,CB,CI,80;Bryan Cristante,CM,IT,78;Manu Koné,CM,FR,80;Matías Soulé,RW,AR,79;Artem Dovbyk,ST,UA,78;Mile Svilar,GK,RS,82;Wesley França,RB,BR,74;Zeki Çelik,RB,TR,76;Stephan El Shaarawy,LW,IT,75;Neil El Aynaoui,CM,MA,78;Angeliño,LB,ES,77
+Lazio|Mattia Zaccagni,LW,IT,80;Nicolò Rovella,CDM,IT,79;Gustav Isaksen,RW,DK,77;Boulaye Dia,ST,SN,77;Ivan Provedel,GK,IT,78;Alessio Romagnoli,CB,IT,78;Mario Gila,CB,ES,76;Matteo Guendouzi,CM,FR,79;Taty Castellanos,ST,AR,78;Adam Marušić,RB,ME,73
+Atalanta|Charles De Ketelaere,CAM,BE,80;Marten de Roon,CDM,NL,78;Isak Hien,CB,SE,78;Berat Djimsiti,CB,AL,77;Marco Carnesecchi,GK,IT,80;Nikola Krstović,ST,ME,77;Raoul Bellanova,RB,IT,78;Lazar Samardžić,CM,RS,77;Kamaldeen Sulemana,LW,GH,74;Giacomo Raspadori,ST,IT,77;Nicolò Zaniolo,CAM,IT,75
+Fiorentina|Moise Kean,ST,IT,81;David de Gea,GK,ES,80;Albert Guðmundsson,CAM,IS,77;Dodô,RB,BR,76;Robin Gosens,LB,DE,77;Edoardo Bove,CM,IT,76;Rolando Mandragora,CM,IT,76
+Bologna|Riccardo Orsolini,RW,IT,80;Santiago Castro,ST,AR,77;Lewis Ferguson,CM,SCO,78;Jhon Lucumí,CB,CO,78;Remo Freuler,CM,CH,77;Federico Bernardeschi,RW,IT,75;Łukasz Skorupski,GK,PL,76;Emil Holm,RB,SE,75
+Como|Nico Paz,CAM,AR,82;Assane Diao,RW,ES,76;Maxence Caqueret,CM,FR,77;Marc-Oliver Kempf,CB,DE,74;Álex Valle,LB,ES,74;Anastasios Douvikas,ST,GR,75
+Bayern Munich|Harry Kane,ST,ENG,91;Jamal Musiala,CAM,DE,89;Michael Olise,RW,FR,87;Luis Díaz,LW,CO,85;Joshua Kimmich,CM,DE,87;Leon Goretzka,CM,DE,81;Konrad Laimer,RB,AT,80;Serge Gnabry,RW,DE,81;Raphaël Guerreiro,LB,PT,79;Aleksandar Pavlović,CDM,DE,80;Sacha Boey,RB,FR,77;Tom Bischof,CM,DE,75;Jonas Urbig,GK,DE,74
+Borussia Dortmund|Serhou Guirassy,ST,GN,83;Karim Adeyemi,LW,DE,79;Julian Brandt,CAM,DE,81;Felix Nmecha,CM,DE,78;Nico Schlotterbeck,CB,DE,83;Waldemar Anton,CB,DE,80;Julian Ryerson,RB,NO,79;Maximilian Beier,ST,DE,78;Jobe Bellingham,CM,ENG,78;Carney Chukwuemeka,CM,ENG,76;Daniel Svensson,LB,SE,74;Fábio Silva,ST,PT,74;Marcel Sabitzer,CM,AT,79;Niklas Süle,CB,DE,79
+Bayer Leverkusen|Alejandro Grimaldo,LB,ES,83;Exequiel Palacios,CM,AR,80;Patrik Schick,ST,CZ,81;Malik Tillman,CAM,US,80;Edmond Tapsoba,CB,BF,80;Lucas Vázquez,RB,ES,77;Arthur,CM,BR,77;Loïc Badé,CB,FR,77;Eliesse Ben Seghir,CAM,MA,77;Aleix García,CM,ES,79
+RB Leipzig|Antonio Nusa,LW,NO,77;Yan Diomande,RW,CI,76;Castello Lukeba,CB,FR,81;Willi Orbán,CB,HU,77;David Raum,LB,DE,79;Xaver Schlager,CDM,AT,80;Christoph Baumgartner,CAM,AT,79;Assan Ouédraogo,CM,DE,76;Maarten Vandevoordt,GK,BE,79;Ridle Baku,RB,DE,76
+VfB Stuttgart|Deniz Undav,ST,DE,81;Ermedin Demirović,ST,BA,78;Angelo Stiller,CDM,DE,80;Chris Führich,LW,DE,77;Maximilian Mittelstädt,LB,DE,78;Jamie Leweling,RW,DE,77;Alexander Nübel,GK,DE,79;Atakan Karazor,CDM,DE,75;Jeff Chabot,CB,DE,76;Bilal El Khannouss,CAM,MA,77
+Eintracht Frankfurt|Jonathan Burkardt,ST,DE,79;Can Uzun,CAM,TR,77;Ansgar Knauff,RW,DE,77;Robin Koch,CB,DE,78;Mario Götze,CAM,DE,77;Ellyes Skhiri,CM,TN,77;Nathaniel Brown,LB,DE,74;Arthur Theate,CB,BE,76
+Bundesliga|Andrej Kramarić,ST,HR,78;Vincenzo Grifo,LW,IT,78
+Paris Saint-Germain|Ousmane Dembélé,RW,FR,89;Vitinha,CM,PT,87;João Neves,CM,PT,85;Fabián Ruiz,CM,ES,83;Désiré Doué,RW,FR,85;Warren Zaïre-Emery,CM,FR,80;Bradley Barcola,LW,FR,84;Gonçalo Ramos,ST,PT,80;Senny Mayulu,CM,FR,76;Lucas Beraldo,CB,BR,77;Illia Zabarnyi,CB,UA,77;Lee Kang-in,CAM,KR,79;Matvey Safonov,GK,RU,78
+Olympique de Marseille|Mason Greenwood,RW,ENG,83;Pierre-Emerick Aubameyang,ST,GA,77;Amine Gouiri,ST,DZ,80;Matt O'Riley,CM,DK,78;Pierre-Emile Højbjerg,CDM,DK,80;Leonardo Balerdi,CB,AR,79;Facundo Medina,CB,AR,78;Geoffrey Kondogbia,CDM,CF,76;Timothy Weah,RW,US,76;Gerónimo Rulli,GK,AR,78;Quentin Merlin,LB,FR,76;Igor Paixão,LW,BR,78
+AS Monaco|Folarin Balogun,ST,US,79;Maghnes Akliouche,RW,FR,80;Takumi Minamino,CAM,JP,76;Aleksandr Golovin,CAM,RU,79;Denis Zakaria,CDM,CH,78;Lamine Camara,CM,SN,78;Mika Biereth,ST,DK,77;Thilo Kehrer,CB,DE,76;Philipp Köhn,GK,CH,75
+Olympique Lyonnais|Alexandre Lacazette,ST,FR,78;Corentin Tolisso,CM,FR,77;Georges Mikautadze,ST,GE,79;Ernest Nuamah,LW,GH,76;Orel Mangala,CM,BE,77;Moussa Niakhaté,CB,SN,77;Tyler Morton,CM,ENG,73;Malick Fofana,LW,BE,77;Pavel Šulc,CAM,CZ,76
+LOSC Lille|Bafodé Diakité,CB,FR,76;Angel Gomes,CM,ENG,77;Ayyoub Bouaddi,CDM,FR,77;Berke Özer,GK,TR,73;Felix Correia,RW,PT,76
+Ligue 1|Florian Thauvin,RW,FR,77;Jérémy Jacquet,CB,FR,75
+Benfica|Ángel Di María,RW,AR,78;Vangelis Pavlidis,ST,GR,81;Orkun Kökçü,CM,TR,80;Nicolás Otamendi,CB,AR,77;Alexander Bah,RB,DK,76;Anatoliy Trubin,GK,UA,80;Richard Ríos,CM,CO,77;Rafa Silva,CAM,PT,79;Fredrik Aursnes,CM,NO,77;Florentino Luís,CDM,PT,77
+FC Porto|Samu Aghehowa,ST,ES,79;William Gomes,RW,BR,76;Alan Varela,CDM,AR,78;Diogo Costa,GK,PT,84;Nehuén Pérez,CB,AR,76;Francisco Moura,LB,PT,75;Rodrigo Mora,CAM,PT,77;Pepê,RW,BR,78;Jan Bednarek,CB,PL,76
+Sporting CP|Pedro Gonçalves,CAM,PT,81;Morten Hjulmand,CDM,DK,82;Geny Catamo,RW,MZ,76;Maxi Araújo,LW,UY,77;Francisco Trincão,RW,PT,80;Gonçalo Inácio,CB,PT,82;Ousmane Diomande,CB,CI,80;Zeno Debast,CB,BE,79;Rui Silva,GK,PT,79;Fotis Ioannidis,ST,GR,74
+Ajax|Mika Godts,LW,BE,77;Kenneth Taylor,CM,NL,77;Wout Weghorst,ST,NL,74;Davy Klaassen,CM,NL,74;Steven Berghuis,RW,NL,75;Anton Gaaei,RB,DK,74
+PSV Eindhoven|Johan Bakayoko,RW,BE,78;Luuk de Jong,ST,NL,76;Ismael Saibari,CAM,MA,79;Jerdy Schouten,CDM,NL,77;Joey Veerman,CM,NL,79;Guus Til,CAM,NL,75;Sergiño Dest,RB,US,77;Mauro Júnior,LB,BR,74;Ricardo Pepi,ST,US,75;Couhaib Driouech,LW,MA,74;Walter Benítez,GK,AR,76
+Feyenoord|Anis Hadj Moussa,LW,DZ,76;Quinten Timber,CM,NL,78;Gernot Trauner,CB,AT,75;Ayase Ueda,ST,JP,75;Hwang In-beom,CM,KR,76;Bart Nieuwkoop,RB,NL,73
+Celtic|Callum McGregor,CM,SCO,77;Daizen Maeda,LW,JP,76;Arne Engels,CM,BE,76;Nicolas Kühn,LW,DE,75;Kieran Tierney,LB,SCO,77;Cameron Carter-Vickers,CB,US,75
+Galatasaray|Victor Osimhen,ST,NG,86;Mauro Icardi,ST,AR,78;Leroy Sané,LW,DE,81;Barış Alper Yılmaz,RW,TR,78;Lucas Torreira,CDM,UY,78;Davinson Sánchez,CB,CO,76;Ismail Jakobs,LB,SN,75;Fernando Muslera,GK,UY,75;Gabriel Sara,CM,BR,79;İlkay Gündoğan,CM,DE,80;Yunus Akgün,RW,TR,75;Wilfried Singo,RB,CI,79;Berkan Kutlu,CM,TR,75
+Fenerbahçe|Edin Džeko,ST,BA,76;Milan Škriniar,CB,SK,81;Fred,CM,BR,78;Dušan Tadić,CAM,RS,77;Youssef En-Nesyri,ST,MA,77;İsmail Yüksek,CDM,TR,76;Anderson Talisca,CAM,BR,80;Nélson Semedo,RB,PT,76;Archie Brown,LB,ENG,74;Marco Asensio,CAM,ES,79;Jhon Durán,ST,CO,76;Sebastian Szymański,CAM,PL,79
+Al-Hilal|Rúben Neves,CM,PT,82;Sergej Milinković-Savić,CM,RS,82;Aleksandar Mitrović,ST,RS,80;Malcom,RW,BR,77;Kalidou Koulibaly,CB,SN,79;João Cancelo,RB,PT,80;Salem Al-Dawsari,LW,SA,79;Darwin Núñez,ST,UY,79;Marcos Leonardo,ST,BR,77
+Al-Ittihad|Karim Benzema,ST,FR,81;N'Golo Kanté,CDM,FR,80;Fabinho,CDM,BR,78;Steven Bergwijn,LW,NL,77;Moussa Diaby,RW,FR,78;Danilo Pereira,CB,PT,76
+Al-Nassr|Cristiano Ronaldo,ST,PT,86;Sadio Mané,LW,SN,80;João Félix,CAM,PT,80;Kingsley Coman,LW,FR,82;Marcelo Brozović,CDM,HR,79;Iñigo Martínez,CB,ES,78;Mohamed Simakan,CB,FR,77;Bento,GK,BR,79
+Al-Ahli|Riyad Mahrez,RW,DZ,82;Allan Saint-Maximin,LW,FR,77;Ivan Toney,ST,ENG,81;Galeno,LW,BR,79;Merih Demiral,CB,TR,77;Enzo Millot,CM,FR,77
+Inter Miami|Lionel Messi,RW,AR,87;Luis Suárez,ST,UY,79;Sergio Busquets,CDM,ES,75;Jordi Alba,LB,ES,74;Rodrigo De Paul,CM,AR,80;Tadeo Allende,ST,AR,75;Telasco Segovia,CAM,VE,74
+MLS|Son Heung-min,LW,KR,84;Hugo Lloris,GK,FR,74;Denis Bouanga,LW,GA,80;Olivier Giroud,ST,FR,75;Thomas Müller,CAM,DE,76;Evander,CAM,BR,78;Hirving Lozano,RW,MX,74
+Flamengo|Giorgian De Arrascaeta,CAM,UY,80;Jorginho,CM,IT,77;Pedro,ST,BR,79;Gerson,CM,BR,79;Bruno Henrique,LW,BR,76
+Palmeiras|Raphael Veiga,CAM,BR,78;Gustavo Gómez,CB,PY,77;Weverton,GK,BR,77;Vitor Roque,ST,BR,76;Ramón Sosa,RW,PY,75
+Santos|Neymar,LW,BR,79
+Boca Juniors|Leandro Paredes,CM,AR,76;Miguel Merentiel,ST,UY,75
+Club Brugge|Hans Vanaken,CAM,BE,77;Ferran Jutglà,ST,ES,76;Christos Tzolis,LW,GR,78;Joel Ordóñez,CB,EC,76
+Olympiacos|Ayoub El Kaabi,ST,MA,77
+Légende|Pelé,ST,BR,96;Diego Maradona,CAM,AR,96;Zinedine Zidane,CAM,FR,95;Ronaldo Nazário,ST,BR,95;Ronaldinho,CAM,BR,94;Johan Cruyff,CAM,NL,95;Franz Beckenbauer,CB,DE,94;Paolo Maldini,CB,IT,93;Thierry Henry,ST,FR,93;Andrés Iniesta,CM,ES,93;Xavi,CM,ES,92;Roberto Carlos,LB,BR,91;Cafu,RB,BR,91;Gianluigi Buffon,GK,IT,92;Iker Casillas,GK,ES,91;Lev Yachine,GK,RU,93;Michel Platini,CAM,FR,92;Marco van Basten,ST,NL,93;Kaká,CAM,BR,91;Andrea Pirlo,CM,IT,91;Philipp Lahm,RB,DE,90;Zlatan Ibrahimović,ST,SE,90;Didier Drogba,ST,CI,90;Samuel Eto'o,ST,CM,90;Franck Ribéry,LW,FR,90;Arjen Robben,RW,NL,90;Wayne Rooney,ST,ENG,90;Steven Gerrard,CM,ENG,91;Frank Lampard,CM,ENG,90;David Beckham,RW,ENG,90;Roberto Baggio,CAM,IT,92;Francesco Totti,CAM,IT,92;Alessandro Del Piero,ST,IT,91;Patrick Vieira,CDM,FR,90;Fabio Cannavaro,CB,IT,91;Carles Puyol,CB,ES,90;George Best,RW,NIR,92;Eusébio,ST,PT,93;Ferenc Puskás,ST,HU,93;Alfredo Di Stéfano,ST,AR,93;Bobby Charlton,CAM,ENG,92;Gerd Müller,ST,DE,93;Lothar Matthäus,CM,DE,92;Romário,ST,BR,92;Rivaldo,CAM,BR,91;Eric Cantona,ST,FR,90;Raúl,ST,ES,91;Dennis Bergkamp,ST,NL,91;Ruud Gullit,CM,NL,91;Claude Makélélé,CDM,FR,88
+Olympique de Marseille|Nayef Aguerd,CB,MA,78;Ulisses Garcia,RB,CH,74;CJ Egan-Riley,CB,ENG,74
+Olympique Lyonnais|Lucas Perri,GK,BR,76;Clinton Mata,RB,AO,76;Abner Vinícius,LB,BR,74;Nicolás Tagliafico,LB,AR,76;Hans Hateboer,RB,NL,73
+LOSC Lille|Thomas Meunier,RB,BE,75;Gabriel Gudmundsson,LB,SE,76;Ngal'ayel Mukau,CAM,FR,76;Hamza Igamane,ST,MA,75;Nabil Bentaleb,CM,DZ,73;Matías Fernández-Pardo,LW,ES,74
+AS Monaco|Vanderson,RB,BR,78;Caio Henrique,LB,BR,77;Jordan Teze,CB,NL,76;Mohammed Salisu,CB,GH,77;Lukas Hradecky,GK,FI,78
+Bayer Leverkusen|Mark Flekken,GK,NL,76;Nathan Tella,RW,NG,76;Martin Terrier,LW,FR,77;Jarell Quansah,CB,ENG,77
+RB Leipzig|Conrad Harder,ST,DK,74;Nicolas Seiwald,CDM,AT,79;Ezechiel Banzuzi,CM,NL,75
+Ajax|Remko Pasveer,GK,NL,75;Josip Šutalo,CB,HR,77;Youri Baas,CB,NL,75;Jakov Medić,CB,HR,74;Benjamin Tahirović,CM,BA,74;Kian Fitz-Jim,CM,NL,73;Carlos Forbs,RW,PT,74
+PSV Eindhoven|Armel Bella-Kotchap,CB,DE,74;Olivier Boscagli,CB,FR,78;Ryan Flamingo,CB,NL,74
+Benfica|António Silva,CB,PT,80;Tomás Araújo,CB,PT,77;Samuel Dahl,LB,SE,76;Heorhiy Sudakov,CAM,UA,79;Andreas Schjelderup,LW,NO,77;Zeki Amdouni,ST,CH,76;Franjo Ivanović,ST,HR,76
+FC Porto|Jakub Kiwior,CB,PL,77;Thiago Silva,CB,BR,76;Martim Fernandes,RB,PT,74;Gabri Veiga,CM,ES,77;Victor Froholdt,CM,DK,75;Zaidu,LB,NG,73
+Sporting CP|Eduardo Quaresma,CB,PT,78;Matheus Reis,LB,BR,76;Iván Fresneda,RB,ES,75;Hidemasa Morita,CM,JP,78;Daniel Bragança,CM,PT,77;Nuno Santos,LW,PT,76
+Celtic|Viljami Sinisalo,GK,FI,72;Liam Scales,CB,IE,74;Auston Trusty,CB,US,75;Alistair Johnston,RB,CA,75;Luke McCowan,CM,SCO,73;Reo Hatate,CM,JP,76;Benjamin Nygren,RW,SE,74;Johnny Kenny,ST,IE,72;Adam Idah,ST,IE,74;Yang Hyun-jun,RW,KR,74
+Galatasaray|Abdülkerim Bardakcı,CB,TR,76;Kaan Ayhan,CB,TR,75;Roland Sallai,RW,HU,75
+Fenerbahçe|Çağlar Söyüncü,CB,TR,76;Jayden Oosterwolde,LB,NL,74;Rodrigo Becão,CB,BR,75
+Al-Hilal|Hassan Tambakti,CB,SA,75;Yasser Al-Shahrani,LB,SA,74;Mohamed Kanno,CM,SA,76;Ali Al-Bulaihi,CB,SA,73
+Al-Nassr|Abdulelah Al-Amri,CB,SA,74;Sultan Al-Ghannam,RB,SA,73;Otávio,CM,PT,78
+Inter Miami|Oscar Ustari,GK,AR,70;Maximiliano Falcón,CB,UY,72;Gonzalo Luján,CB,AR,71;Noah Allen,LB,US,70;Ian Fray,LB,AR,70;Benjamin Cremaschi,CM,US,72
+Flamengo|Agustín Rossi,GK,AR,77;Léo Pereira,CB,BR,77;Léo Ortiz,CB,BR,77;Alex Sandro,LB,BR,75;Guillermo Varela,RB,UY,75;Luiz Araújo,RW,BR,76;Samuel Lino,LW,BR,75;Éverton Cebolinha,LW,BR,76
+Palmeiras|Murilo,CB,BR,77;Marcos Rocha,RB,BR,74;Joaquín Piquerez,LB,UY,76;Aníbal Moreno,CDM,AR,76;Mauricio,CAM,BR,75;Flaco López,ST,AR,75;Paulinho,LW,BR,75
+Boca Juniors|Agustín Marchesín,GK,AR,76;Marcos Rojo,CB,AR,74;Nicolás Figal,CB,AR,73;Lautaro Blanco,LB,AR,73;Luis Advíncula,RB,PE,73;Ander Herrera,CM,ES,75;Kevin Zenón,CM,AR,74;Exequiel Zeballos,RW,AR,73;Milton Giménez,ST,AR,72
+River Plate|Franco Armani,GK,AR,77;Paulo Díaz,CB,CL,77;Lucas Martínez Quarta,CB,AR,76;Marcos Acuña,LB,AR,77;Gonzalo Montiel,RB,AR,76;Enzo Pérez,CM,AR,75;Nacho Fernández,CAM,AR,77;Giuliano Galoppo,CM,AR,74;Facundo Colidio,ST,AR,75;Sebastián Driussi,CAM,AR,77;Maximiliano Meza,CM,AR,73
+LA Galaxy|Joseph Paintsil,RW,GH,75;Gabriel Pec,LW,BR,76;Riqui Puig,CM,ES,75;Marco Reus,CAM,DE,75;Maya Yoshida,CB,JP,72;Mark Delgado,CM,US,72
+Club América|Henry Martín,ST,MX,76;Álvaro Fidalgo,CM,ES,75;Brian Rodríguez,LW,UY,74;Alejandro Zendejas,RW,MX,74;Israel Reyes,CB,MX,74;Luis Malagón,GK,MX,75;Jonathan dos Santos,CM,MX,73;Cristian Borja,LB,CO,72;Kevin Álvarez,RB,MX,72;Sebastián Cáceres,CB,UY,73;Diego Valdés,CAM,CL,75
+RC Lens|Brice Samba,GK,CG,78;Jhoanner Chávez,CB,EC,75;Malang Sarr,CB,FR,74;Matthieu Udol,LB,FR,74;Przemysław Frankowski,RB,PL,75;Adrien Thomasson,CM,FR,75;Florian Sotoca,RW,FR,75;Wesley Saïd,ST,FR,74`;
+const STAT_PROFILE={ST:[0,3,-10,-1,-45,-2],LW:[3,-1,-4,4,-45,-10],RW:[3,-1,-4,4,-45,-10],CAM:[-3,-3,3,3,-35,-10],CM:[-6,-8,2,-1,-14,-4],CDM:[-10,-22,-4,-8,2,2],CB:[-12,-35,-18,-18,2,3],LB:[0,-25,-8,-6,-3,-6],RB:[0,-25,-8,-6,-3,-6],GK:[0,-1,-6,2,-40,0]};
+function nameHash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function genStats(name,pos,ovr){
+ const prof=STAT_PROFILE[pos]||STAT_PROFILE.CM,h=nameHash(name);
+ return prof.map((d,i)=>Math.max(25,Math.min(97,ovr+d+((h>>>(i*4))%9)-4)));
+}
+EXTRA_DATA.trim().split('\n').forEach(line=>{
+ const k=line.indexOf('|'),club=line.slice(0,k);
+ line.slice(k+1).split(';').forEach(e=>{
+  const [name,pos,nat,o]=e.split(',').map(x=>x.trim()),ovr=+o,id=slug(name);
+  if(!name||!ovr||futById[id])return;
+  const pl={id,name,pos,nat,club,ovr,stats:genStats(name,pos,ovr),labels:pos==='GK'?GKL:FL,tier:tierOf(ovr),group:groupOf(pos)};
+  futPlayers.push(pl);futById[id]=pl;
+ });
+});
+function natFlag(n){
+ const tag=t=>String.fromCodePoint(0x1F3F4,...[...t].map(ch=>0xE0000+ch.charCodeAt(0)),0xE007F);
+ if(n==='ENG')return tag('gbeng');if(n==='SCO')return tag('gbsct');if(n==='WAL')return tag('gbwls');if(n==='NIR')return countryFlag('GB');
+ return countryFlag(n);
+}
+function cardHTML(p,o={}){
+ return `<div class="fut-card t-${p.tier}${o.locked?' locked':''}${o.click?' clickable':''}"${o.click?` onclick="${o.click}"`:''}>
+<div class="fc-top"><div class="fc-ovr">${p.ovr}<small>${p.pos}</small></div><div class="fc-flag">${natFlag(p.nat)}</div></div>
+<div class="fc-art" data-pid="${p.id}">${p.pos==='GK'?'🧤':'⚽'}</div>
+<div class="fc-name">${esc(p.name)}</div>
+<div class="fc-club">${esc(p.club)}</div>
+<div class="fc-stats">${p.stats.map((v,i)=>`<span><b>${v}</b> ${p.labels[i]}</span>`).join('')}</div>
+<div class="fc-tag">${o.locked?'🔒 ':''}${tierName[p.tier]}</div></div>`;
+}
+function showFut(){showOnly('fut');updateFut();}
+function updateFut(){$('cardCount').textContent=ownedCards.length;$('cardTotal').textContent=futPlayers.length;updateWallet();}
+function pickPackCard(){
+ const r=Math.random()*100,t=r<4?'special':r<20?'rare':r<58?'gold':'silver';
+ let pool=futPlayers.filter(p=>p.tier===t);if(!pool.length)pool=futPlayers;
+ return pool[Math.floor(Math.random()*pool.length)];
+}
+function openPack(){
+ if(coins<10){alert('Pas assez de pièces ! Un pack coûte 10 pièces. Marque des buts pour en gagner.');return;}
+ coins-=10;
+ const p=pickPackCard();let note;
+ if(ownedCards.includes(p.id)){coins+=5;note='🔁 Doublon ! +5 🪙 remboursées.';}
+ else{ownedCards.push(p.id);note='✨ Nouvelle carte ajoutée à ta collection !';}
+ saveProgress();updateFut();
+ $('packResult').innerHTML='<div class="pack-pop">'+cardHTML(p)+'<p class="small">'+note+'</p></div>';hydratePhotos($('packResult'),true);
+ if(p.tier==='rare'||p.tier==='special')playWalkout(p,note);
+}
+function showCollection(){showOnly('collection');$('cardSearch').value='';renderCollection();}
+function renderCollection(){
+ const q=($('cardSearch').value||'').trim().toLocaleLowerCase('fr'),only=$('onlyOwned').checked;
+ let list=futPlayers.filter(p=>(!only||ownedCards.includes(p.id))&&(p.name+' '+p.club+' '+p.pos+' '+p.nat+' '+tierName[p.tier]).toLocaleLowerCase('fr').includes(q)).sort((a,b)=>b.ovr-a.ovr);
+ const total=list.length;list=list.slice(0,90);
+ $('collectionInfo').textContent=ownedCards.length+'/'+futPlayers.length+' cartes obtenues'+(total>90?' · '+total+' résultats, 90 affichés (affine ta recherche)':'');
+ $('collectionGrid').innerHTML=list.map(p=>cardHTML(p,{locked:!ownedCards.includes(p.id)})).join('')||'<p>Aucune carte trouvée.</p>';
+ hydratePhotos($('collectionGrid'));
+}
+
+
+/* ===== PHOTOS (Wikipédia) ===== */
+const photoCache=parseJSON(store.get('fcPhotos','{}'),{});
+const photoFail={},photoPending={},photoQueue=[];let photoActive=0;
+const normTxt=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const STOPW=['jr','junior','van','der','den','dos','del','de','da','di','le','la','ter','bin','von'];
+const nameTokens=n=>normTxt(n).split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!STOPW.includes(w));
+const initialsOf=n=>{const t=n.split(/\s+/).filter(Boolean);return ((t[0]||'?')[0]+(t.length>1?t[t.length-1][0]:'')).toUpperCase();};
+async function wikiThumb(q,toks,lang){
+ const url='https://'+lang+'.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&generator=search&gsrnamespace=0&gsrlimit=5&gsrsearch='+encodeURIComponent(q)+'&prop=pageimages&piprop=thumbnail&pithumbsize=400';
+ const r=await fetch(url);if(!r.ok)throw new Error('http '+r.status);
+ const j=await r.json();
+ const pages=Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index);
+ for(const pg of pages){if(pg.thumbnail&&toks.some(t=>normTxt(pg.title).includes(t)))return pg.thumbnail.source;}
+ return null;
+}
+async function wikiSummary(title,toks,lang){
+ const r=await fetch('https://'+lang+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_'))+'?redirect=true');
+ if(r.status===404)return null;if(!r.ok)throw new Error('http '+r.status);
+ const j=await r.json();
+ if(j.type==='disambiguation'||!j.thumbnail)return null;
+ const txt=normTxt((j.description||'')+' '+(j.extract||'')).slice(0,500);
+ if(!/football|soccer|footballeur|joueur|player|goalkeeper|striker|midfielder|defender|winger/.test(txt))return null;
+ return toks.some(t=>normTxt(j.title||'').includes(t))?j.thumbnail.source:null;
+}
+async function fetchPhoto(p){
+ const toks=nameTokens(p.name);let err=null;
+ for(const [t,l] of [[p.name,'en'],[p.name+' (footballer)','en'],[p.name,'fr']]){
+  try{const u=await wikiSummary(t,toks,l);if(u)return u;}catch(e){err=e;}
+ }
+ return fetchPhotoSearch(p,toks,err);
+}
+async function fetchPhotoSearch(p,toks,prevErr){
+ const tries=[
+  [p.name+' footballer','en'],[p.name+' '+p.club,'en'],[p.name,'en'],[p.name+' footballeur','fr'],[p.name,'fr']];
+ let err=prevErr;
+ for(const [q,l] of tries){
+  try{const u=await wikiThumb(q,toks,l);if(u)return u;}catch(e){err=e;}
+ }
+ if(err)throw err;   /* erreur réseau : on pourra réessayer */
+ return null;        /* vraiment introuvable */
+}
+function setFallback(el,id){
+ if(el.querySelector('img'))return;
+ el.classList.remove('ph-loading');
+ el.innerHTML='<span class="ph-initials">'+esc(initialsOf(futById[id].name))+'</span>';
+}
+function applyPhoto(el,u,id){
+ const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
+ img.onload=()=>{el.classList.remove('ph-loading');el.textContent='';el.appendChild(img);};
+ img.onerror=()=>{delete photoCache[id];store.set('fcPhotos',JSON.stringify(photoCache));setFallback(el,id);};
+ img.src=u;
+}
+function pumpPhotos(){
+ while(photoActive<6&&photoQueue.length){
+  const el=photoQueue.shift(),id=el.dataset.pid;
+  if(photoCache[id]){applyPhoto(el,photoCache[id],id);continue;}
+  if(photoFail[id]){setFallback(el,id);continue;}
+  photoActive++;
+  (photoPending[id]||(photoPending[id]=fetchPhoto(futById[id]))).then(u=>{
+   if(u){photoCache[id]=u;store.set('fcPhotos',JSON.stringify(photoCache));applyPhoto(el,u,id);}
+   else{photoFail[id]=1;setFallback(el,id);}
+  }).catch(()=>{
+   delete photoPending[id];
+   if(!el.dataset.retry){el.dataset.retry='1';setTimeout(()=>queuePhoto(el,true),1500);}
+   else setFallback(el,id);
+  }).finally(()=>{photoActive--;pumpPhotos();});
+ }
+}
+function queuePhoto(el,prio){if(prio)photoQueue.unshift(el);else photoQueue.push(el);pumpPhotos();}
+const photoObs=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){photoObs.unobserve(e.target);queuePhoto(e.target);}}),{rootMargin:'250px'}):null;
+/* prio=true : pack ouvert, équipe -> chargement immédiat et prioritaire */
+function hydratePhotos(root,prio){
+ root.querySelectorAll('[data-pid]').forEach(el=>{
+  const id=el.dataset.pid;
+  if(photoCache[id]){applyPhoto(el,photoCache[id],id);return;}
+  if(photoFail[id]){setFallback(el,id);return;}
+  el.classList.add('ph-loading');
+  if(prio||!photoObs)queuePhoto(el,prio);else photoObs.observe(el);
+ });
+}
+
+/* ===== EQUIPE ===== */
+const FORMATION_PRICE=150;
+const FORMATIONS={
+ '433':{name:'4-3-3',rows:[[['ATT','AG'],['ATT','BU'],['ATT','AD']],[['MID','MG'],['MID','MC'],['MID','MD']],[['DEF','DG'],['DEF','DC'],['DEF','DC'],['DEF','DD']],[['GK','GB']]]},
+ '442':{name:'4-4-2',rows:[[['ATT','BU'],['ATT','BU']],[['MID','MG'],['MID','MC'],['MID','MC'],['MID','MD']],[['DEF','DG'],['DEF','DC'],['DEF','DC'],['DEF','DD']],[['GK','GB']]]},
+ '4231':{name:'4-2-3-1',rows:[[['ATT','BU']],[['ATT','AG'],['MID','MOC'],['ATT','AD']],[['MID','MDC'],['MID','MDC']],[['DEF','DG'],['DEF','DC'],['DEF','DC'],['DEF','DD']],[['GK','GB']]]},
+ '4141':{name:'4-1-4-1',rows:[[['ATT','BU']],[['MID','MG'],['MID','MC'],['MID','MC'],['MID','MD']],[['MID','MDC']],[['DEF','DG'],['DEF','DC'],['DEF','DC'],['DEF','DD']],[['GK','GB']]]},
+ '352':{name:'3-5-2',rows:[[['ATT','BU'],['ATT','BU']],[['MID','MG'],['MID','MC'],['MID','MC'],['MID','MC'],['MID','MD']],[['DEF','DC'],['DEF','DC'],['DEF','DC']],[['GK','GB']]]},
+ '343':{name:'3-4-3',rows:[[['ATT','AG'],['ATT','BU'],['ATT','AD']],[['MID','MG'],['MID','MC'],['MID','MC'],['MID','MD']],[['DEF','DC'],['DEF','DC'],['DEF','DC']],[['GK','GB']]]},
+ '532':{name:'5-3-2',rows:[[['ATT','BU'],['ATT','BU']],[['MID','MC'],['MID','MC'],['MID','MC']],[['DEF','DG'],['DEF','DC'],['DEF','DC'],['DEF','DC'],['DEF','DD']],[['GK','GB']]]}
+};
+let FORMATION=[],formRows=[],lastPlaced=-1;
+function buildFormation(id){
+ FORMATION=[];formRows=[];let k=0;
+ FORMATIONS[id].rows.forEach(r=>formRows.push(r.map(([g,l])=>{FORMATION.push({g,l});return k++;})));
+}
+buildFormation('433');
+const groupName={ATT:'attaquant',MID:'milieu',DEF:'défenseur',GK:'gardien'};
+function teamRating(){
+ const ps=team.slots.map(id=>id?futById[id]:null),n=ps.filter(Boolean).length;
+ if(!n)return null;return Math.round(ps.reduce((a,p)=>a+(p?p.ovr:60),0)/11);
+}
+function teamBonus(){const r=teamRating();return r===null?0:Math.min(.12,Math.max(0,(r-65)/250));}
+function showTeam(){showOnly('team');$('teamName').value=team.name;$('teamPicker').innerHTML='';renderTeam();}
+function renameTeam(v){team.name=(v||'').trim().slice(0,24)||'Mon équipe';saveProgress();renderTeam();}
+function chooseFormation(id){
+ if(id===team.formation)return;
+ if(!team.ownedForms.includes(id)){
+  if(coins<FORMATION_PRICE){alert('Pas assez de pièces ! Une composition coûte '+FORMATION_PRICE+' pièces.');return;}
+  if(!confirm('Acheter la composition '+FORMATIONS[id].name+' pour '+FORMATION_PRICE+' pièces ?'))return;
+  coins-=FORMATION_PRICE;team.ownedForms.push(id);
+ }
+ const byG={ATT:[],MID:[],DEF:[],GK:[]};
+ team.slots.forEach((pid,k)=>{if(pid)byG[FORMATION[k].g].push(pid);});
+ buildFormation(id);team.formation=id;
+ team.slots=FORMATION.map(f=>byG[f.g].shift()||null);
+ saveProgress();$('teamPicker').innerHTML='';renderTeam();
+}
+function renderTeam(){
+ const slot=i=>{const p=team.slots[i]?futById[team.slots[i]]:null;
+  return `<div class="team-slot${p?' filled':''}${i===lastPlaced?' slot-pop':''}" onclick="pickSlot(${i})">${p?`<i class="slot-photo" data-pid="${p.id}"></i><span>${p.ovr} ${esc(shortName(p.name))}</span><small class="ts-line">${natFlag(p.nat)} ${p.pos}</small><small class="ts-club">${esc(p.club)}</small>`:`<b>＋</b><small>${FORMATION[i].l}</small>`}</div>`;};
+ $('teamPitch').innerHTML=formRows.map(r=>'<div class="team-row">'+r.map(slot).join('')+'</div>').join('');
+ lastPlaced=-1;hydratePhotos($('teamPitch'),true);
+ $('formPicker').innerHTML=Object.keys(FORMATIONS).map(id=>{const o=team.ownedForms.includes(id),a=id===team.formation;
+  return `<button class="form-btn${a?' active':''}${o?'':' locked'}" onclick="chooseFormation('${id}')">${FORMATIONS[id].name}<small>${a?'✔ Active':o?'Débloquée':'🔒 '+FORMATION_PRICE+' 🪙'}</small></button>`;}).join('');
+ const n=team.slots.filter(Boolean).length,r=teamRating();
+ $('teamInfo').innerHTML='🛡️ <strong>'+esc(team.name)+'</strong> · '+FORMATIONS[team.formation].name+' · '+n+'/11 joueurs · Bonus en match : <strong>+'+Math.round(teamBonus()*100)+'%</strong>';
+ const tc=team.club?clubs.find(x=>x.id===team.club):null;
+ $('teamHeader').innerHTML=`<div class="th-logo">${tc?clubLogo(tc):'<span class="club-logo">🛡️</span>'}</div><div class="th-info"><strong>${esc(team.name)}</strong><span>${tc?esc(tc.name)+' · '+esc(tc.league):'Aucun club choisi'}</span><button class="form-btn" onclick="pickTeamClub()">🏟️ ${tc?'Changer de club':'Choisir mon club'}</button></div><div class="ovr-badge"><b>${r===null?'—':r}</b><small>GÉNÉRAL</small></div>`;
+ updateWallet();
+}
+function pickTeamClub(){
+ $('teamPicker').innerHTML='<h3>Choisis ton club</h3><div class="club-tools"><input id="teamClubSearch" type="search" placeholder="🔎 Club, pays, championnat…" oninput="renderTeamClubs()"></div><div id="teamClubList" class="club-grid"></div>'+(team.club?'<button onclick="setTeamClub(null)">❌ Aucun club</button> ':'')+'<button class="back" onclick="$(\'teamPicker\').innerHTML=\'\'">Fermer</button>';
+ renderTeamClubs();$('teamPicker').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renderTeamClubs(){
+ const q=($('teamClubSearch').value||'').trim().toLocaleLowerCase('fr');
+ const list=clubs.filter(c=>(c.name+' '+c.country+' '+c.league).toLocaleLowerCase('fr').includes(q));
+ $('teamClubList').innerHTML=list.slice(0,60).map(c=>`<div class="club-card">${clubLogo(c)}<h3>${esc(c.name)}</h3><p>${esc(c.country)} · ${esc(c.league)}</p><button onclick="setTeamClub('${c.id}')">${c.id===team.club?'✔ Mon club':'Choisir'}</button></div>`).join('')||'<p>Aucun club trouvé.</p>';
+}
+function setTeamClub(id){team.club=id;saveProgress();$('teamPicker').innerHTML='';renderTeam();}
+function pickSlot(i){
+ const g=FORMATION[i].g,used=team.slots.filter((id,k)=>id&&k!==i);
+ const owned=ownedCards.map(id=>futById[id]).filter(p=>p&&p.group===g&&!used.includes(p.id)).sort((a,b)=>b.ovr-a.ovr);
+ let h='<h3>Choisis un '+groupName[g]+' ('+FORMATION[i].l+')</h3>';
+ if(!owned.length)h+='<p>Tu n’as aucun '+groupName[g]+' disponible. Ouvre des packs dans FUT !</p>';
+ else h+='<div class="fut-grid">'+owned.map(p=>cardHTML(p,{click:`setSlot(${i},'${p.id}')`})).join('')+'</div>';
+ if(team.slots[i])h+='<button onclick="setSlot('+i+',null)">❌ Retirer ce joueur</button> ';
+ h+='<button class="back" onclick="$(\'teamPicker\').innerHTML=\'\'">Fermer</button>';
+ $('teamPicker').innerHTML=h;hydratePhotos($('teamPicker'),true);$('teamPicker').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function setSlot(i,id){team.slots[i]=id;lastPlaced=id?i:-1;saveProgress();$('teamPicker').innerHTML='';renderTeam();}
+function autoTeam(){
+ const used=new Set(team.slots.filter(Boolean));
+ FORMATION.forEach((f,i)=>{if(team.slots[i])return;
+  const best=ownedCards.map(id=>futById[id]).filter(p=>p&&p.group===f.g&&!used.has(p.id)).sort((a,b)=>b.ovr-a.ovr)[0];
+  if(best){team.slots[i]=best.id;used.add(best.id);}});
+ saveProgress();renderTeam();
+}
+function resetTeam(){team.slots=Array(11).fill(null);saveProgress();$('teamPicker').innerHTML='';renderTeam();}
+
+/* ===== ANIMATION BON JOUEUR (walkout) ===== */
+const POS_FR={ST:'Avant-centre',LW:'Ailier gauche',RW:'Ailier droit',CAM:'Milieu offensif',CM:'Milieu central',CDM:'Milieu défensif',CB:'Défenseur central',LB:'Latéral gauche',RB:'Latéral droit',GK:'Gardien de but'};
+function natName(n){if(n==='ENG')return 'Angleterre';if(n==='SCO')return 'Écosse';if(n==='WAL')return 'Pays de Galles';if(n==='NIR')return 'Irlande du Nord';try{return regionNames.of(n)||n;}catch(e){return n;}}
+let walkoutDone=false,walkoutTimer=0;
+function playWalkout(p,note){
+ closeWalkout();
+ const el=document.createElement('div');el.id='walkout';el.className='walkout wo-'+p.tier;
+ el.onclick=()=>{if(!walkoutDone)finishWalkout();else closeWalkout();};
+ el.innerHTML=`<div class="wo-rays"></div><div class="wo-center">
+<div class="wo-step wo-flag" style="--d:.4s">${natFlag(p.nat)}</div>
+<div class="wo-step wo-line" style="--d:.4s">${esc(natName(p.nat))}</div>
+<div class="wo-step wo-line wo-club" style="--d:1.4s">${p.club==='Légende'?'⭐ LÉGENDE':'🛡️ '+esc(p.club)}</div>
+<div class="wo-step wo-line wo-pos" style="--d:2.4s">${p.pos} · ${POS_FR[p.pos]||p.pos}</div>
+<div class="wo-step wo-card" style="--d:3.4s">${cardHTML(p)}</div>
+<p class="wo-note wo-step" style="--d:4.2s">${note}</p></div>
+<p class="wo-skip">Touche pour passer · puis pour continuer</p>`;
+ document.body.appendChild(el);hydratePhotos(el,true);
+ walkoutDone=false;walkoutTimer=setTimeout(()=>{walkoutDone=true;},4400);
+}
+function finishWalkout(){clearTimeout(walkoutTimer);walkoutDone=true;const el=$('walkout');if(el)el.classList.add('skip');}
+function closeWalkout(){clearTimeout(walkoutTimer);const el=$('walkout');if(el)el.remove();}
+
+/* ===== DEMARRAGE ===== */
+showLogin();
+</script>
+</body>
+</html>
